@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RaveWatchLagos — Every Lagos Rave and Club Party. One list.</title>
+<meta name="description" content="Every Lagos rave and club party in one list — tonight and this weekend across Lekki, Victoria Island, Ikoyi, Ikeja, Yaba and the Mainland. Real prices, DJ lineups and ticket links, updated daily. Free on Android and iPhone.">
+<link rel="canonical" href="https://fabat01.github.io/ravewatchlagos-web/">
+<meta name="theme-color" content="#14071f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RaveWatchLagos">
+<meta property="og:title" content="RaveWatchLagos — Every Lagos Rave and Club Party. One list.">
+<meta property="og:description" content="Tonight's raves and club parties in Lagos — prices, lineups and ticket links, updated daily. Free on Android and iPhone.">
+<meta property="og:url" content="https://fabat01.github.io/ravewatchlagos-web/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="RaveWatchLagos — Every Lagos Rave and Club Party. One list.">
+<meta name="twitter:description" content="Tonight's raves and club parties in Lagos — prices, lineups and ticket links, updated daily.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314071f'/%3E%3Ctext x='32' y='45' font-family='Arial,sans-serif' font-size='38' font-weight='bold' fill='%23a78bfa' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"RaveWatchLagos","url":"https://fabat01.github.io/ravewatchlagos-web/","description":"Every Lagos rave and club party in one list — prices, DJ lineups and ticket links, updated daily."}
+</script>
+<style>
+  :root{
+    --bg:#14071f; --bg2:#1d0b30; --card:#241040; --card2:#2b1450;
+    --text:#f5f0ff; --muted:#c4b5e8; --faint:#9d8ac7;
+    --violet:#8b5cf6; --violet2:#a78bfa; --indigo:#4f46e5;
+    --yellow:#facc15; --red:#f87171; --line:#3b2166;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+  a{color:inherit}
+  .wrap{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+  header{padding:10px 0 4px}
+  h1{font-size:clamp(30px,7vw,46px);font-weight:800;letter-spacing:-.5px;line-height:1.05}
+  h1 .lagos{color:var(--violet2)}
+  .tagline{color:var(--muted);font-size:clamp(16px,4vw,20px);margin:6px 0 16px}
+  .intro{color:var(--faint);font-size:15px;max-width:720px;margin-bottom:18px}
+  .stores{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+  .store{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#14071f;
+    font-weight:700;font-size:16px;text-decoration:none;padding:12px 20px;border-radius:12px}
+  .store:active{opacity:.85}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .pill{appearance:none;border:1px solid var(--line);background:var(--bg2);color:var(--muted);
+    font:inherit;font-size:15px;font-weight:600;padding:8px 16px;border-radius:999px;cursor:pointer}
+  .pill[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:#fff}
+  .count{color:var(--faint);font-size:14px;margin:10px 2px 4px;min-height:20px}
+  h2.day{font-size:22px;font-weight:800;margin:26px 0 12px}
+  h2.day .sub{color:var(--faint);font-size:15px;font-weight:500;margin-left:8px}
+  .grid{display:grid;grid-template-columns:1fr;gap:16px}
+  @media(min-width:560px){.grid{grid-template-columns:1fr 1fr}}
+  @media(min-width:920px){.grid{grid-template-columns:1fr 1fr 1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+  .poster{position:relative;aspect-ratio:4/3;background:var(--card2)}
+  .poster img{width:100%;height:100%;object-fit:cover;display:block}
+  .poster .noimg{width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+    color:var(--faint);font-weight:700;font-size:15px;padding:16px;text-align:center;
+    background:repeating-linear-gradient(45deg,#241040 0 14px,#2b1450 14px 28px)}
+  .card.gone .poster img{filter:grayscale(.85) brightness(.65)}
+  .ribbon{position:absolute;top:12px;left:12px;background:#dc2626;color:#fff;font-weight:800;
+    font-size:13px;letter-spacing:.6px;padding:5px 12px;border-radius:8px}
+  .ribbon.cancelled{background:#374151}
+  .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:5px;flex:1}
+  .type{align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.8px;color:#fff;
+    padding:3px 10px;border-radius:999px;background:var(--violet)}
+  .type.club{background:var(--indigo)}
+  .type.both{background:linear-gradient(90deg,var(--violet),var(--indigo))}
+  .name{font-size:19px;font-weight:750;line-height:1.25}
+  .meta{color:var(--muted);font-size:15px}
+  .genres{color:var(--faint);font-size:13px}
+  .foot{margin-top:auto;padding-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .price{color:var(--yellow);font-weight:800;font-size:17px}
+  .price.muted{color:var(--faint);text-decoration:line-through}
+  .status{color:var(--faint);font-size:13px;font-weight:600}
+  .tickets{background:var(--violet);color:#fff;font-weight:700;font-size:15px;text-decoration:none;
+    padding:9px 16px;border-radius:10px;white-space:nowrap}
+  .tickets:active{opacity:.85}
+  .msg{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:20px;
+    color:var(--muted);font-size:16px;margin-top:20px}
+  .msg strong{color:var(--text)}
+  footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);color:var(--faint);font-size:14px}
+  footer a{color:var(--muted)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>RaveWatch<span class="lagos">Lagos</span></h1>
+    <p class="tagline">Every Lagos Rave and Club Party. One list.</p>
+    <p class="intro">Tonight and this weekend in Lagos — raves and DJ-led club parties
+      across Lekki, Victoria Island, Ikoyi, Oniru, Ikeja, Yaba, Surulere and the Mainland,
+      with real prices, DJ lineups and links to the organisers' ticket pages. Listings updated daily.</p>
+    <div class="stores">
+      <a class="store" href="https://play.google.com/store/apps/details?id=com.ravewatchlagos.ravewatchlagos">&#9654;&nbsp;Google Play</a>
+      <a class="store" href="https://apps.apple.com/app/id6843668416">&#63743;&nbsp;App Store</a>
+    </div>
+  </header>
+
+  <main>
+    <h2 class="sr">Upcoming raves and club parties in Lagos</h2>
+    <nav class="filters" id="filters" aria-label="Filter events"></nav>
+    <p class="count" id="count" aria-live="polite">Loading tonight's list&hellip;</p>
+    <div id="list"></div>
+    <noscript><div class="msg"><strong>The live list needs JavaScript.</strong>
+      Get the free RaveWatchLagos app instead — every Lagos rave and club party, updated daily.</div></noscript>
+  </main>
+
+  <footer>
+    <p>Listings updated daily &middot; Get the app to follow events, mark attending and share your picks.</p>
+    <p style="margin-top:8px">RaveWatchLagos lists 18+ nightlife events. Please drink responsibly.
+      &middot; <a href="https://fabat01.github.io/ravewatchlagos-data/privacy-policy.html">Privacy policy</a></p>
+  </footer>
+</div>
+
+<script>
+"use strict";
+var FEED_URL = "https://raw.githubusercontent.com/fabat01/ravewatchlagos-data/main/events.json";
+
+/* ---- Island / Mainland zones: ported faithfully from the app
+   (lib/models/event.dart, zoneOfArea). 'Imise' is deliberately in
+   neither set (Abatan, 2026-11-26): unsettled areas show under
+   BOTH side picks. ---- */
+var ISLAND_AREAS = ["Victoria Island","Lekki","Lekki Phase 1","Lagos Island",
+  "Ibeju-Lekki","Oniru","Ajah","Ikoyi","Tarkwa Bay","Elegushi","Ikate",
+  "Okun-Ajah","Eti Osa","Epe","Ilashe"];
+var MAINLAND_AREAS = ["Ikeja","Ikeja GRA","Ikorodu","Yaba","Surulere","Ipaja",
+  "Abule Egba","Okota","Akoka","Magodo","Ogba","Oworoshoki","Ilupeju",
+  "Satellite Town","Apapa GRA","Idimu","Onipanu","Kosofe","Igbogbo",
+  "Shomolu","Isolo","Iju","Ojo","Maryland","Igbo Elerin","Ago Palace Way",
+  "Ajao Estate","Badagry","Amuwo-Odofin","Alimosho","Ojota","Mile 12",
+  "Alagbado","Bariga","Shangisha","Isheri"];
+function zoneOfArea(area){
+  var tidy = String(area || "").trim().replace(/\s+/g, " ");
+  if (ISLAND_AREAS.indexOf(tidy) >= 0) return "Island";
+  if (MAINLAND_AREAS.indexOf(tidy) >= 0) return "Mainland";
+  var parts = tidy.split(",");
+  for (var i = 0; i < parts.length; i++){
+    var part = parts[i].trim();
+    if (ISLAND_AREAS.indexOf(part) >= 0) return "Island";
+    if (MAINLAND_AREAS.indexOf(part) >= 0) return "Mainland";
+  }
+  return null; /* unsettled: shows under both */
+}
+
+/* ---- Rave / Club Party: stored eventType, plus the app's
+   spansBothScenes rule (core rave genre + Afrobeats/Hip Hop/R&B
+   = RAVE + CLUB PARTY, matching both type filters). ---- */
+var RAVE_GENRES = ["Techno","Electronic","House","Afro House","Deep House",
+  "Afro Tech","Gqom","3Step","Mara"];
+var CLUB_SPAN_GENRES = ["Afrobeats","Hip Hop","R&B"];
+var CANONICAL_GENRES = {"hiphop":"Hip Hop","afrotech":"Afro Tech",
+  "afrohouse":"Afro House","deephouse":"Deep House","afrobeats":"Afrobeats",
+  "afropiano":"Amapiano","amapiano":"Amapiano","rnb":"R&B","gqom":"Gqom",
+  "techno":"Techno","house":"House","electronica":"Electronic",
+  "electronic":"Electronic","kompa":"Kompa","3step":"3Step","mara":"Mara"};
+function canonicalGenre(raw){
+  var tidy = String(raw || "").trim().replace(/\s+/g, " ");
+  var key = tidy.toLowerCase().replace(/[^a-z0-9&]/g, "");
+  return CANONICAL_GENRES[key] || tidy;
+}
+function genresOf(e){
+  return (Array.isArray(e.genres) ? e.genres : []).map(canonicalGenre);
+}
+function spansBoth(e){
+  var g = genresOf(e);
+  return g.some(function(x){ return RAVE_GENRES.indexOf(x) >= 0; }) &&
+         g.some(function(x){ return CLUB_SPAN_GENRES.indexOf(x) >= 0; });
+}
+function typeLabel(e){
+  if (spansBoth(e)) return "RAVE + CLUB PARTY";
+  return e.eventType === "rave" ? "RAVE" : "CLUB PARTY";
+}
+function matchesType(e, label){
+  return spansBoth(e) || typeLabel(e) === label;
+}
+
+/* ---- Dates, in Africa/Lagos. Yesterday's nights stay visible
+   (they run past midnight), mirroring the app. ---- */
+function lagosToday(){
+  var parts = new Intl.DateTimeFormat("en-CA", {timeZone:"Africa/Lagos",
+    year:"numeric", month:"2-digit", day:"2-digit"}).format(new Date());
+  return parts; /* YYYY-MM-DD */
+}
+function dayMs(iso){ /* date-only -> ms at UTC noon, DST-proof */
+  var p = iso.split("-");
+  return Date.UTC(+p[0], +p[1] - 1, +p[2], 12);
+}
+function addDays(iso, n){
+  var d = new Date(dayMs(iso) + n * 86400000);
+  return d.toISOString().slice(0, 10);
+}
+function weekday(iso){ return new Date(dayMs(iso)).getUTCDay(); } /* 0 Sun */
+function thisFriday(today){
+  var wd = weekday(today);               /* Fri = 5 */
+  var dow = wd === 0 ? 7 : wd;           /* Mon 1 .. Sun 7, as in the app */
+  if (dow <= 5) return addDays(today, 5 - dow);
+  return addDays(today, -(dow - 5));     /* Sat/Sun belong to the Friday just passed */
+}
+var DAY_NAMES = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fmtDay(iso){
+  var p = iso.split("-");
+  return DAY_NAMES[weekday(iso)] + " " + (+p[2]) + " " + MONTHS[+p[1] - 1];
+}
+function lastDay(e){ return e.endDate || e.date; }
+function overlaps(e, start, end){ return e.date <= end && lastDay(e) >= start; }
+
+/* ---- Price: lowest published tier, as on the app's cards.
+   Foreign-currency priceDisplay is shown verbatim, never converted. ---- */
+function fmtNaira(n){ return "₦" + Number(n).toLocaleString("en-NG"); }
+function priceLabel(e){
+  var tiers = Array.isArray(e.priceTiers) ? e.priceTiers : [];
+  var prices = tiers.filter(function(t){ return t && t.priceNaira != null; })
+                    .map(function(t){ return t.priceNaira; });
+  if (!prices.length){
+    for (var i = 0; i < tiers.length; i++){
+      if (tiers[i] && tiers[i].priceDisplay) return tiers[i].priceDisplay;
+    }
+    return "Price TBA";
+  }
+  var min = Math.min.apply(null, prices), max = Math.max.apply(null, prices);
+  if (min === 0) return "Free";
+  return (max > min ? "from " : "") + fmtNaira(min);
+}
+
+function esc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function safeUrl(u){
+  return (typeof u === "string" && /^https?:\/\//i.test(u)) ? u : null;
+}
+
+/* ---- Filters ---- */
+var state = { when: "all", zone: null, type: null };
+var PILLS = [
+  { group:"when", value:"all",     label:"All upcoming" },
+  { group:"when", value:"tonight", label:"Tonight" },
+  { group:"when", value:"weekend", label:"This weekend" },
+  { group:"zone", value:"Island",   label:"Island" },
+  { group:"zone", value:"Mainland", label:"Mainland" },
+  { group:"type", value:"RAVE",       label:"Rave" },
+  { group:"type", value:"CLUB PARTY", label:"Club Party" }
+];
+var events = [], today = lagosToday();
+
+function visibleEvents(){
+  var yesterday = addDays(today, -1);
+  var fri = thisFriday(today), sun = addDays(fri, 2);
+  return events.filter(function(e){
+    if (!e || !e.date || lastDay(e) < yesterday) return false;
+    if (state.when === "tonight" && !overlaps(e, today, today)) return false;
+    if (state.when === "weekend" && !overlaps(e, fri, sun)) return false;
+    if (state.zone){
+      var z = zoneOfArea(e.area);
+      if (z && z !== state.zone) return false; /* unsettled shows under both */
+    }
+    if (state.type && !matchesType(e, state.type)) return false;
+    return true;
+  }).sort(function(a, b){
+    return a.date < b.date ? -1 : a.date > b.date ? 1 :
+      String(a.name).localeCompare(String(b.name));
+  });
+}
+
+function sectionLabel(iso){
+  if (iso === addDays(today, -1)) return "Yesterday";
+  if (iso === today) return "Tonight";
+  if (iso === addDays(today, 1)) return "Tomorrow";
+  return fmtDay(iso);
+}
+
+function cardHtml(e){
+  var soldOut = e.ticketStatus === "soldOut";
+  var cancelled = e.ticketStatus === "cancelled";
+  var gone = soldOut || cancelled;
+  var img = safeUrl(e.flyerDetailImageUrl);
+  var link = safeUrl(e.ticketLink);
+  var label = typeLabel(e);
+  var typeClass = label === "RAVE" ? "" : label === "CLUB PARTY" ? " club" : " both";
+  var when = fmtDay(e.date) +
+    (e.endDate && e.endDate !== e.date ? " – " + fmtDay(e.endDate) : "") +
+    (e.doorsTime ? " · " + e.doorsTime : "");
+  var where = [e.venueName, e.area].filter(Boolean).join(" · ");
+  var genres = genresOf(e).join(" · ");
+  var statusNote = "";
+  if (!gone && e.ticketStatus === "ticketsSoon") statusNote = "Tickets soon";
+  else if (!gone && (e.ticketStatus === "announced" || e.ticketStatus === "teaser"))
+    statusNote = "Announced";
+  var html = '<article class="card' + (gone ? " gone" : "") + '">';
+  html += '<div class="poster">';
+  if (img) html += '<img src="' + esc(img) + '" alt="' + esc(e.name) +
+    ' poster" loading="lazy" onerror="this.outerHTML=\'<div class=&quot;noimg&quot;>Official poster not published yet</div>\'">';
+  else html += '<div class="noimg">Official poster not published yet</div>';
+  if (soldOut) html += '<span class="ribbon">SOLD OUT</span>';
+  if (cancelled) html += '<span class="ribbon cancelled">CANCELLED</span>';
+  html += "</div><div class=\"body\">";
+  html += '<span class="type' + typeClass + '">' + label + "</span>";
+  html += '<h3 class="name">' + esc(e.name) + "</h3>";
+  html += '<p class="meta">' + esc(when) + "</p>";
+  if (where) html += '<p class="meta">' + esc(where) + "</p>";
+  if (genres) html += '<p class="genres">' + esc(genres) + "</p>";
+  html += '<div class="foot"><span class="price' + (gone ? " muted" : "") + '">' +
+    esc(priceLabel(e)) + "</span>";
+  if (link && !gone)
+    html += '<a class="tickets" href="' + esc(link) +
+      '" target="_blank" rel="noopener">Get tickets</a>';
+  else if (statusNote)
+    html += '<span class="status">' + statusNote + "</span>";
+  html += "</div></div></article>";
+  return html;
+}
+
+function render(){
+  var list = visibleEvents();
+  var fri = thisFriday(today), sun = addDays(fri, 2);
+  var weekendCount = events.filter(function(e){
+    return e && e.date && overlaps(e, fri, sun);
+  }).length;
+  document.getElementById("count").textContent =
+    list.length + (list.length === 1 ? " night" : " nights") +
+    (state.when === "all" && !state.zone && !state.type
+      ? " listed · " + weekendCount + " this weekend (" + fmtDay(fri) + " – " + fmtDay(sun) + ")"
+      : " match");
+  if (!list.length){
+    document.getElementById("list").innerHTML =
+      '<div class="msg"><strong>Nothing matches that filter right now.</strong> ' +
+      "Try All upcoming — listings are updated daily.</div>";
+    return;
+  }
+  var html = "", currentDay = null;
+  list.forEach(function(e){
+    if (e.date !== currentDay){
+      if (currentDay !== null) html += "</div>";
+      currentDay = e.date;
+      html += '<h2 class="day">' + esc(sectionLabel(e.date)) +
+        '<span class="sub">' + esc(fmtDay(e.date)) + '</span></h2><div class="grid">';
+    }
+    html += cardHtml(e);
+  });
+  html += "</div>";
+  document.getElementById("list").innerHTML = html;
+}
+
+function renderPills(){
+  var nav = document.getElementById("filters");
+  nav.innerHTML = PILLS.map(function(p, i){
+    var active = state[p.group] === p.value;
+    return '<button type="button" class="pill" data-i="' + i +
+      '" aria-pressed="' + active + '">' + p.label + "</button>";
+  }).join("");
+  Array.prototype.forEach.call(nav.querySelectorAll(".pill"), function(btn){
+    btn.addEventListener("click", function(){
+      var p = PILLS[+btn.getAttribute("data-i")];
+      if (p.group === "when") state.when = p.value;
+      else state[p.group] = state[p.group] === p.value ? null : p.value;
+      renderPills();
+      render();
+    });
+  });
+}
+
+renderPills();
+fetch(FEED_URL, { cache: "no-cache" })
+  .then(function(r){
+    if (!r.ok) throw new Error("feed " + r.status);
+    return r.json();
+  })
+  .then(function(data){
+    events = Array.isArray(data) ? data : (data.events || []);
+    render();
+  })
+  .catch(function(){
+    document.getElementById("count").textContent = "";
+    document.getElementById("list").innerHTML =
+      '<div class="msg"><strong>The live list could not load just now.</strong> ' +
+      "Check your connection and refresh — or get the free app above: every Lagos " +
+      "rave and club party, one list, updated daily.</div>";
+  });
+</script>
+</body>
+</html>
