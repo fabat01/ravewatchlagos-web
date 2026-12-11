@@ -81,6 +81,62 @@
   footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);color:var(--faint);font-size:14px}
   footer a{color:var(--muted)}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .store svg{width:20px;height:20px;flex:none}
+  .card{cursor:pointer}
+  .card:focus-visible{outline:2px solid var(--violet2);outline-offset:2px}
+  /* ---- Event detail overlay ---- */
+  body.locked{overflow:hidden}
+  .detail{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+  .detail[hidden]{display:none}
+  .detail .backdrop{position:absolute;inset:0;background:rgba(8,2,16,.78)}
+  .sheet{position:relative;background:var(--bg2);width:100%;max-width:640px;max-height:94dvh;
+    overflow-y:auto;border-radius:20px 20px 0 0;border:1px solid var(--line);border-bottom:none;
+    -webkit-overflow-scrolling:touch}
+  @media(min-width:700px){
+    .detail{align-items:center;padding:24px}
+    .sheet{border-radius:20px;border-bottom:1px solid var(--line);max-height:92dvh}
+  }
+  .sheet .close{position:sticky;top:12px;float:right;margin:12px 12px -52px 0;z-index:2;
+    width:40px;height:40px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(20,7,31,.85);color:#fff;font-size:20px;line-height:1;cursor:pointer}
+  .dposter{position:relative;background:#0d0418}
+  .dposter img{width:100%;max-height:62dvh;object-fit:contain;display:block}
+  .dposter .noimg{padding:64px 16px;text-align:center;color:var(--faint);font-weight:700;
+    background:repeating-linear-gradient(45deg,#241040 0 14px,#2b1450 14px 28px)}
+  .dbody{padding:18px 20px 28px;display:flex;flex-direction:column;gap:10px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .genre{font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--line);
+    padding:3px 10px;border-radius:999px}
+  .dname{font-size:26px;font-weight:800;line-height:1.2}
+  .dmeta{color:var(--muted);font-size:16px}
+  .dmeta a{color:var(--violet2);font-weight:600}
+  .dsec{margin-top:10px}
+  .dsec h4{font-size:13px;font-weight:800;letter-spacing:.8px;color:var(--faint);
+    text-transform:uppercase;margin-bottom:8px}
+  .ddesc{color:var(--text);font-size:16px;white-space:pre-line}
+  .lineup{list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+  .lineup li{background:var(--card);border:1px solid var(--line);border-radius:999px;
+    padding:5px 12px;font-size:14px;font-weight:600}
+  .tiers{list-style:none;display:flex;flex-direction:column}
+  .tiers li{display:flex;justify-content:space-between;gap:14px;padding:9px 0;
+    border-bottom:1px solid var(--line);font-size:15px}
+  .tiers li:last-child{border-bottom:none}
+  .tiers .tname{color:var(--muted)}
+  .tiers .tnote{display:block;color:var(--faint);font-size:13px}
+  .tiers .tprice{color:var(--yellow);font-weight:800;white-space:nowrap}
+  .tiers .tprice.muted{color:var(--faint);text-decoration:line-through}
+  .dtickets{display:block;text-align:center;background:var(--violet);color:#fff;
+    font-weight:800;font-size:17px;text-decoration:none;padding:15px;border-radius:14px;margin-top:14px}
+  .dtickets:active{opacity:.85}
+  .dstatus{display:block;text-align:center;background:var(--card);border:1px solid var(--line);
+    color:var(--muted);font-weight:800;font-size:16px;padding:15px;border-radius:14px;margin-top:14px}
+  .dstatus.gone{color:#fff;background:#dc2626;border-color:#dc2626}
+  .dstatus.cancelled{background:#374151;border-color:#374151}
+  .tnote-line{color:var(--faint);font-size:14px}
+  .sources{list-style:none;display:flex;flex-direction:column;gap:6px}
+  .sources a{color:var(--violet2);font-size:15px;font-weight:600;word-break:break-all}
+  .dapp{margin-top:16px;color:var(--faint);font-size:14px;text-align:center}
+  .dapp a{color:var(--muted);font-weight:700}
 </style>
 </head>
 <body>
@@ -92,8 +148,8 @@
       across Lekki, Victoria Island, Ikoyi, Oniru, Ikeja, Yaba, Surulere and the Mainland,
       with real prices, DJ lineups and links to the organisers' ticket pages. Listings updated daily.</p>
     <div class="stores">
-      <a class="store" href="https://play.google.com/store/apps/details?id=com.ravewatchlagos.ravewatchlagos">&#9654;&nbsp;Google Play</a>
-      <a class="store" href="https://apps.apple.com/app/id6843668416">&#63743;&nbsp;App Store</a>
+      <a class="store" href="https://play.google.com/store/apps/details?id=com.ravewatchlagos.ravewatchlagos"><svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path fill="#00d2ff" d="M70 40v432l175-216z"/><path fill="#00f076" d="M70 40l265 165-90 51z"/><path fill="#ffce00" d="M335 205l115 51-115 51-90-51z"/><path fill="#ff3a44" d="M70 472l175-216 90 51z"/></svg>Google Play</a>
+      <a class="store" href="https://apps.apple.com/app/id6843668416"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.702"/></svg>App Store</a>
     </div>
   </header>
 
@@ -111,6 +167,14 @@
     <p style="margin-top:8px">RaveWatchLagos lists 18+ nightlife events. Please drink responsibly.
       &middot; <a href="https://fabat01.github.io/ravewatchlagos-data/privacy-policy.html">Privacy policy</a></p>
   </footer>
+</div>
+
+<div class="detail" id="detail" hidden role="dialog" aria-modal="true" aria-label="Event details">
+  <div class="backdrop" id="detailBackdrop"></div>
+  <div class="sheet" id="detailSheet">
+    <button type="button" class="close" id="detailClose" aria-label="Close event details">&times;</button>
+    <div id="detailContent"></div>
+  </div>
 </div>
 
 <script>
@@ -289,7 +353,8 @@ function cardHtml(e){
   if (!gone && e.ticketStatus === "ticketsSoon") statusNote = "Tickets soon";
   else if (!gone && (e.ticketStatus === "announced" || e.ticketStatus === "teaser"))
     statusNote = "Announced";
-  var html = '<article class="card' + (gone ? " gone" : "") + '">';
+  var html = '<article class="card' + (gone ? " gone" : "") + '" data-id="' +
+    esc(e.id) + '" tabindex="0" role="button" aria-label="' + esc(e.name) + ' — view details">';
   html += '<div class="poster">';
   if (img) html += '<img src="' + esc(img) + '" alt="' + esc(e.name) +
     ' poster" loading="lazy" onerror="this.outerHTML=\'<div class=&quot;noimg&quot;>Official poster not published yet</div>\'">';
@@ -362,6 +427,156 @@ function renderPills(){
   });
 }
 
+      /* ---- Event detail overlay (mirrors the app's detail page) ---- */
+function hostLabel(u){
+  try { return new URL(u).hostname.replace(/^www\./, ""); }
+  catch (err) { return u; }
+}
+function detailHtml(e){
+  var soldOut = e.ticketStatus === "soldOut";
+  var cancelled = e.ticketStatus === "cancelled";
+  var gone = soldOut || cancelled;
+  var img = safeUrl(e.flyerDetailImageUrl);
+  var link = safeUrl(e.ticketLink);
+  var label = typeLabel(e);
+  var typeClass = label === "RAVE" ? "" : label === "CLUB PARTY" ? " club" : " both";
+  var when = fmtDay(e.date) +
+    (e.endDate && e.endDate !== e.date ? " – " + fmtDay(e.endDate) : "") +
+    (e.doorsTime ? " · Doors " + e.doorsTime : "");
+  var where = [e.venueName, e.area].filter(Boolean).join(" · ");
+  var html = '<div class="dposter">';
+  if (img) html += '<img src="' + esc(img) + '" alt="' + esc(e.name) +
+    ' poster" onerror="this.outerHTML=\'<div class=&quot;noimg&quot;>Official poster not published yet</div>\'">';
+  else html += '<div class="noimg">Official poster not published yet</div>';
+  if (soldOut) html += '<span class="ribbon">SOLD OUT</span>';
+  if (cancelled) html += '<span class="ribbon cancelled">CANCELLED</span>';
+  html += '</div><div class="dbody">';
+  html += '<div class="chips"><span class="type' + typeClass + '">' + label + "</span>";
+  genresOf(e).forEach(function(g){
+    html += '<span class="genre">' + esc(g) + "</span>";
+  });
+  if (e.ageLimit) html += '<span class="genre">' + esc(e.ageLimit) + "</span>";
+  html += "</div>";
+  html += '<h3 class="dname">' + esc(e.name) + "</h3>";
+  html += '<p class="dmeta">' + esc(when) + "</p>";
+  if (where) html += '<p class="dmeta">' + esc(where) + "</p>";
+  if (e.address){
+    var maps = "https://www.google.com/maps/search/?api=1&query=" +
+      encodeURIComponent(e.address);
+    html += '<p class="dmeta">' + esc(e.address) +
+      ' · <a href="' + esc(maps) + '" target="_blank" rel="noopener">Directions</a></p>';
+  }
+  if (e.organiser){
+    var org = '<p class="dmeta">By ' + esc(e.organiser);
+    var ig = e.instagram && e.instagram.organiser;
+    if (ig && /^@[\w.]+$/.test(ig))
+      org += ' · <a href="https://www.instagram.com/' + esc(ig.slice(1)) +
+        '/" target="_blank" rel="noopener">' + esc(ig) + "</a>";
+    html += org + "</p>";
+  }
+  if (e.description)
+    html += '<div class="dsec"><p class="ddesc">' + esc(e.description) + "</p></div>";
+  if (Array.isArray(e.djs) && e.djs.length){
+    html += '<div class="dsec"><h4>Lineup</h4><ul class="lineup">';
+    e.djs.forEach(function(d){ html += "<li>" + esc(d) + "</li>"; });
+    html += "</ul></div>";
+  }
+  var tiers = Array.isArray(e.priceTiers) ? e.priceTiers : [];
+  if (tiers.length){
+    html += '<div class="dsec"><h4>Tickets</h4><ul class="tiers">';
+    tiers.forEach(function(t){
+      if (!t) return;
+      var price = t.priceNaira != null
+        ? (t.priceNaira === 0 ? "Free" : fmtNaira(t.priceNaira))
+        : (t.priceDisplay || "Price TBA");
+      html += '<li><span class="tname">' + esc(t.name || "Ticket") +
+        (t.note ? '<span class="tnote">' + esc(t.note) + "</span>" : "") +
+        '</span><span class="tprice' + (gone ? " muted" : "") + '">' +
+        esc(price) + "</span></li>";
+    });
+    html += "</ul></div>";
+  }
+  if (soldOut) html += '<span class="dstatus gone">SOLD OUT</span>';
+  else if (cancelled) html += '<span class="dstatus cancelled">CANCELLED</span>';
+  else if (link)
+    html += '<a class="dtickets" href="' + esc(link) +
+      '" target="_blank" rel="noopener">Get tickets</a>';
+  else if (e.ticketStatus === "ticketsSoon")
+    html += '<span class="dstatus">Tickets soon</span>';
+  else
+    html += '<span class="dstatus">Announced — tickets not on sale yet</span>';
+  if (e.ticketNote)
+    html += '<p class="tnote-line">' + esc(e.ticketNote) + "</p>";
+  var sources = (Array.isArray(e.sourceLinks) ? e.sourceLinks : [])
+    .map(safeUrl).filter(Boolean);
+  if (sources.length){
+    html += '<div class="dsec"><h4>Sources</h4><ul class="sources">';
+    sources.forEach(function(u){
+      html += '<li><a href="' + esc(u) + '" target="_blank" rel="noopener">' +
+        esc(hostLabel(u)) + "</a></li>";
+    });
+    html += "</ul></div>";
+  }
+  html += '<p class="dapp">Follow events, mark attending and share your picks in the free ' +
+    '<a href="https://play.google.com/store/apps/details?id=com.ravewatchlagos.ravewatchlagos">Android</a> / ' +
+    '<a href="https://apps.apple.com/app/id6843668416">iPhone</a> app.</p>';
+  html += "</div>";
+  return html;
+}
+
+var detailOpenId = null;
+function openDetail(id, pushHash){
+  var e = null;
+  for (var i = 0; i < events.length; i++)
+    if (events[i].id === id) { e = events[i]; break; }
+  if (!e) return;
+  detailOpenId = id;
+  document.getElementById("detailContent").innerHTML = detailHtml(e);
+  document.getElementById("detail").hidden = false;
+  document.getElementById("detailSheet").scrollTop = 0;
+  document.body.classList.add("locked");
+  document.getElementById("detailClose").focus();
+  if (pushHash && location.hash !== "#event/" + id)
+    history.pushState(null, "", "#event/" + encodeURIComponent(id));
+}
+function closeDetail(fromHash){
+  if (!detailOpenId) return;
+  detailOpenId = null;
+  document.getElementById("detail").hidden = true;
+  document.body.classList.remove("locked");
+  if (!fromHash && location.hash.indexOf("#event/") === 0)
+    history.pushState(null, "", location.pathname + location.search);
+}
+function openFromHash(){
+  var m = location.hash.match(/^#event\/(.+)$/);
+  if (m) openDetail(decodeURIComponent(m[1]), false);
+  else closeDetail(true);
+}
+document.getElementById("detailClose").addEventListener("click", function(){
+  closeDetail(false);
+});
+document.getElementById("detailBackdrop").addEventListener("click", function(){
+  closeDetail(false);
+});
+document.addEventListener("keydown", function(ev){
+  if (ev.key === "Escape") closeDetail(false);
+});
+window.addEventListener("hashchange", openFromHash);
+window.addEventListener("popstate", openFromHash);
+document.getElementById("list").addEventListener("click", function(ev){
+  if (ev.target.closest("a")) return; /* Get tickets keeps its own action */
+  var card = ev.target.closest(".card[data-id]");
+  if (card) openDetail(card.getAttribute("data-id"), true);
+});
+document.getElementById("list").addEventListener("keydown", function(ev){
+  if (ev.key !== "Enter" && ev.key !== " ") return;
+  var card = ev.target.closest(".card[data-id]");
+  if (card && ev.target === card){
+    ev.preventDefault();
+    openDetail(card.getAttribute("data-id"), true);
+  }
+});
+
 renderPills();
 fetch(FEED_URL, { cache: "no-cache" })
   .then(function(r){
@@ -371,6 +586,7 @@ fetch(FEED_URL, { cache: "no-cache" })
   .then(function(data){
     events = Array.isArray(data) ? data : (data.events || []);
     render();
+    openFromHash(); /* deep link: #event/<id> */
   })
   .catch(function(){
     document.getElementById("count").textContent = "";
