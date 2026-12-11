@@ -337,6 +337,14 @@ function thisFriday(today){
   if (dow <= 5) return addDays(today, 5 - dow);
   return addDays(today, -(dow - 5));     /* Sat/Sun belong to the Friday just passed */
 }
+/* Fri-Sun block `weeks` after this weekend (0 = this, 1 = next, 2 = after next) */
+function weekendRange(today, weeks){
+  var fri = addDays(thisFriday(today), weeks * 7);
+  return { fri: fri, sun: addDays(fri, 2) };
+}
+var WEEKEND_OFFSETS = { "weekend": 0, "next-weekend": 1, "weekend-after-next": 2 };
+var WEEKEND_LABELS = { "weekend": "this weekend", "next-weekend": "next weekend",
+                       "weekend-after-next": "weekend after next" };
 var DAY_NAMES = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function fmtDay(iso){
@@ -379,6 +387,8 @@ var PILLS = [
   { group:"when", value:"all",     label:"All upcoming" },
   { group:"when", value:"tonight", label:"Tonight" },
   { group:"when", value:"weekend", label:"This weekend" },
+  { group:"when", value:"next-weekend", label:"Next weekend" },
+  { group:"when", value:"weekend-after-next", label:"Weekend after next" },
   { group:"zone", value:"Island",   label:"Island" },
   { group:"zone", value:"Mainland", label:"Mainland" },
   { group:"type", value:"RAVE",       label:"Rave" },
@@ -398,11 +408,12 @@ function matchesSearch(e, q){
 }
 function visibleEvents(){
   var yesterday = addDays(today, -1);
-  var fri = thisFriday(today), sun = addDays(fri, 2);
+  var wknd = state.when in WEEKEND_OFFSETS
+    ? weekendRange(today, WEEKEND_OFFSETS[state.when]) : null;
   return events.filter(function(e){
     if (!e || !e.date || lastDay(e) < yesterday) return false;
     if (state.when === "tonight" && !overlaps(e, today, today)) return false;
-    if (state.when === "weekend" && !overlaps(e, fri, sun)) return false;
+    if (wknd && !overlaps(e, wknd.fri, wknd.sun)) return false;
     if (state.zone){
       var z = zoneOfArea(e.area);
       if (z && z !== state.zone) return false; /* unsettled shows under both */
@@ -536,15 +547,23 @@ function cardHtml(e){
 
 function render(){
   var list = visibleEvents();
-  var fri = thisFriday(today), sun = addDays(fri, 2);
+  var thisWknd = weekendRange(today, 0);
   var weekendCount = events.filter(function(e){
-    return e && e.date && overlaps(e, fri, sun);
+    return e && e.date && overlaps(e, thisWknd.fri, thisWknd.sun);
   }).length;
-  document.getElementById("count").textContent =
-    list.length + (list.length === 1 ? " night" : " nights") +
-    (state.when === "all" && !state.zone && !state.type && !state.genre && !state.q
-      ? " listed · " + weekendCount + " this weekend (" + fmtDay(fri) + " – " + fmtDay(sun) + ")"
-      : " match");
+  var noOtherFilters = !state.zone && !state.type && !state.genre && !state.q;
+  var countText = list.length + (list.length === 1 ? " night" : " nights");
+  if (state.when === "all" && noOtherFilters){
+    countText += " listed · " + weekendCount + " this weekend (" +
+      fmtDay(thisWknd.fri) + " – " + fmtDay(thisWknd.sun) + ")";
+  } else if (state.when in WEEKEND_OFFSETS){
+    var sel = weekendRange(today, WEEKEND_OFFSETS[state.when]);
+    countText += (noOtherFilters ? " " : " match · ") + WEEKEND_LABELS[state.when] +
+      " (" + fmtDay(sel.fri) + " – " + fmtDay(sel.sun) + ")";
+  } else {
+    countText += " match";
+  }
+  document.getElementById("count").textContent = countText;
   if (!list.length){
     document.getElementById("list").innerHTML =
       '<div class="msg"><strong>Nothing matches that right now.</strong> ' +
