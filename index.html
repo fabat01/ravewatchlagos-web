@@ -385,6 +385,7 @@ function safeUrl(u){
 var state = { when: "all", zone: null, type: null, genre: null, q: "" };
 var PILLS = [
   { group:"when", value:"all",     label:"All upcoming" },
+  { group:"when", value:"yesterday", label:"Yesterday" },
   { group:"when", value:"tonight", label:"Tonight" },
   { group:"when", value:"weekend", label:"This weekend" },
   { group:"when", value:"next-weekend", label:"Next weekend" },
@@ -412,6 +413,7 @@ function visibleEvents(){
     ? weekendRange(today, WEEKEND_OFFSETS[state.when]) : null;
   return events.filter(function(e){
     if (!e || !e.date || lastDay(e) < yesterday) return false;
+    if (state.when === "yesterday" && !overlaps(e, yesterday, yesterday)) return false;
     if (state.when === "tonight" && !overlaps(e, today, today)) return false;
     if (wknd && !overlaps(e, wknd.fri, wknd.sun)) return false;
     if (state.zone){
@@ -558,6 +560,9 @@ function render(){
       fmtDay(thisWknd.fri) + " – " + fmtDay(thisWknd.sun) + ")";
   } else if (state.when === "all"){
     countText += " match · all upcoming";
+  } else if (state.when === "yesterday"){
+    countText += (noOtherFilters ? " yesterday (" : " match · yesterday (") +
+      fmtDay(addDays(today, -1)) + ")";
   } else if (state.when === "tonight"){
     countText += (noOtherFilters ? " tonight (" : " match · tonight (") +
       fmtDay(today) + ")";
