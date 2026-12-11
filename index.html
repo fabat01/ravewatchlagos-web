@@ -137,6 +137,72 @@
   .sources a{color:var(--violet2);font-size:15px;font-weight:600;word-break:break-all}
   .dapp{margin-top:16px;color:var(--faint);font-size:14px;text-align:center}
   .dapp a{color:var(--muted);font-weight:700}
+  /* ---- Search + genre pills ---- */
+  .search{position:relative;margin-bottom:10px}
+  .search input{width:100%;appearance:none;background:var(--bg2);color:var(--text);
+    border:1px solid var(--line);border-radius:12px;font:inherit;font-size:16px;
+    padding:12px 44px 12px 16px;outline:none}
+  .search input:focus{border-color:var(--violet)}
+  .search input::placeholder{color:var(--faint)}
+  .search .clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    width:34px;height:34px;border-radius:999px;border:none;background:var(--card);
+    color:var(--muted);font-size:17px;line-height:1;cursor:pointer}
+  .search .clear[hidden]{display:none}
+  .genres-row{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .genres-row::-webkit-scrollbar{display:none}
+  .genres-row .pill{flex:none;font-size:14px;padding:7px 14px}
+  /* ---- Share ---- */
+  .sharebtn{appearance:none;border:1px solid var(--line);background:var(--bg2);
+    color:var(--muted);width:38px;height:38px;border-radius:10px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .sharebtn svg{width:18px;height:18px}
+  .sharebtn:active{opacity:.8}
+  .foot .spacer{flex:1}
+  .dshare{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+    appearance:none;background:transparent;border:1px solid var(--violet);
+    color:var(--violet2);font:inherit;font-weight:800;font-size:16px;
+    padding:14px;border-radius:14px;margin-top:12px;cursor:pointer}
+  .dshare svg{width:18px;height:18px}
+  .dshare:active{opacity:.8}
+  #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);
+    background:#fff;color:#14071f;font-weight:700;font-size:15px;
+    padding:12px 20px;border-radius:999px;z-index:80;max-width:92vw;
+    text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+  #toast[hidden]{display:none}
+  /* ---- Flip-the-flyer ---- */
+  .flipwrap{perspective:1200px;background:#0d0418}
+  .flipper{position:relative;transform-style:preserve-3d;
+    transition:transform .55s cubic-bezier(.3,.7,.3,1);cursor:pointer}
+  .flipper.flipped{transform:rotateY(180deg)}
+  .flipper .face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .flipper .face.back{position:absolute;inset:0;transform:rotateY(180deg);
+    background:var(--card);overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding:22px 20px 16px;display:flex;flex-direction:column}
+  .flipper:focus-visible{outline:2px solid var(--violet2);outline-offset:-2px}
+  .flip-hint{position:absolute;bottom:12px;right:12px;background:rgba(20,7,31,.85);
+    color:#fff;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;
+    border:1px solid var(--line);pointer-events:none}
+  .face.back h4{font-size:13px;font-weight:800;letter-spacing:.8px;
+    color:var(--faint);text-transform:uppercase;margin-bottom:12px}
+  .fliplineup{list-style:none;display:flex;flex-direction:column}
+  .fliplineup li{font-size:19px;font-weight:750;padding:9px 0;
+    border-bottom:1px solid var(--line)}
+  .fliplineup li:last-child{border-bottom:none}
+  .scrollclue{position:sticky;bottom:0;margin-top:auto;padding:22px 0 2px;
+    text-align:center;color:var(--violet2);font-size:13px;font-weight:800;
+    background:linear-gradient(transparent,var(--card) 55%);display:none}
+  .face.back.has-more .scrollclue{display:block}
+  .flip-back-hint{text-align:center;color:var(--faint);font-size:13px;
+    font-weight:600;padding:12px 0 2px}
+  @media(prefers-reduced-motion:reduce){.flipper{transition:none}}
+  /* ---- Ride buttons ---- */
+  .rides{display:flex;gap:10px}
+  .ride{flex:1;appearance:none;border:none;font:inherit;font-weight:800;
+    font-size:16px;padding:14px;border-radius:14px;cursor:pointer}
+  .ride:active{opacity:.85}
+  .ride.bolt{background:#2a9c64;color:#fff}
+  .ride.indrive{background:#c1f21d;color:#14071f}
 </style>
 </head>
 <body>
@@ -155,7 +221,14 @@
 
   <main>
     <h2 class="sr">Upcoming raves and club parties in Lagos</h2>
+    <div class="search">
+      <label class="sr" for="search">Search events, venues, areas, organisers or DJs</label>
+      <input id="search" type="search" autocomplete="off" enterkeyhint="search"
+        placeholder="Search events, venues, DJs&hellip;">
+      <button type="button" class="clear" id="searchClear" aria-label="Clear search" hidden>&times;</button>
+    </div>
     <nav class="filters" id="filters" aria-label="Filter events"></nav>
+    <nav class="filters genres-row" id="genres" aria-label="Filter by genre"></nav>
     <p class="count" id="count" aria-live="polite">Loading tonight's list&hellip;</p>
     <div id="list"></div>
     <noscript><div class="msg"><strong>The live list needs JavaScript.</strong>
@@ -168,6 +241,8 @@
       &middot; <a href="https://fabat01.github.io/ravewatchlagos-data/privacy-policy.html">Privacy policy</a></p>
   </footer>
 </div>
+
+<div id="toast" hidden role="status" aria-live="polite"></div>
 
 <div class="detail" id="detail" hidden role="dialog" aria-modal="true" aria-label="Event details">
   <div class="backdrop" id="detailBackdrop"></div>
@@ -298,7 +373,7 @@ function safeUrl(u){
 }
 
 /* ---- Filters ---- */
-var state = { when: "all", zone: null, type: null };
+var state = { when: "all", zone: null, type: null, genre: null, q: "" };
 var PILLS = [
   { group:"when", value:"all",     label:"All upcoming" },
   { group:"when", value:"tonight", label:"Tonight" },
@@ -310,6 +385,16 @@ var PILLS = [
 ];
 var events = [], today = lagosToday();
 
+function normText(x){
+  return String(x == null ? "" : x).toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+function matchesSearch(e, q){
+  if (!q) return true;
+  var hay = normText([e.name, e.venueName, e.area, e.organiser, e.series,
+    (e.djs || []).join(" "), genresOf(e).join(" ")].join(" "));
+  return q.split(/\s+/).every(function(w){ return hay.indexOf(w) >= 0; });
+}
 function visibleEvents(){
   var yesterday = addDays(today, -1);
   var fri = thisFriday(today), sun = addDays(fri, 2);
@@ -322,6 +407,8 @@ function visibleEvents(){
       if (z && z !== state.zone) return false; /* unsettled shows under both */
     }
     if (state.type && !matchesType(e, state.type)) return false;
+    if (state.genre && genresOf(e).indexOf(state.genre) < 0) return false;
+    if (!matchesSearch(e, state.q)) return false;
     return true;
   }).sort(function(a, b){
     return a.date < b.date ? -1 : a.date > b.date ? 1 :
@@ -334,6 +421,71 @@ function sectionLabel(iso){
   if (iso === today) return "Tonight";
   if (iso === addDays(today, 1)) return "Tomorrow";
   return fmtDay(iso);
+}
+
+/* ---- Share: the app's neutral format (share_event.dart), plus a
+   deep link back to this event on the site. ---- */
+var SITE_URL = "https://fabat01.github.io/ravewatchlagos-web/";
+var PLAY_URL = "https://play.google.com/store/apps/details?id=com.ravewatchlagos.ravewatchlagos";
+var APPSTORE_URL = "https://apps.apple.com/app/id6843668416";
+var SHARE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+  'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>' +
+  '<path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
+function shareText(e){
+  var lines = [e.name,
+    fmtDay(e.date) + " " + e.date.slice(0, 4) +
+      (e.endDate && e.endDate !== e.date ? " – " + fmtDay(e.endDate) : "") +
+      (e.doorsTime ? " · " + e.doorsTime : "") +
+      " · " + (e.venueName || "Venue TBA") + (e.area ? " · " + e.area : ""),
+    "Entry: " + priceLabel(e)];
+  var link = safeUrl(e.ticketLink);
+  if (e.ticketStatus === "soldOut") lines.push("Sold out");
+  else if (e.ticketStatus === "cancelled") lines.push("Cancelled");
+  else if (link) lines.push("Tickets: " + link);
+  else if (e.ticketNote) lines.push(e.ticketNote);
+  lines.push("Details: " + SITE_URL + "#event/" + encodeURIComponent(e.id));
+  lines.push("— via RaveWatchLagos");
+  lines.push("Get the app to see more events");
+  lines.push("Android: " + PLAY_URL);
+  lines.push("iPhone: " + APPSTORE_URL);
+  return lines.join("\n");
+}
+var toastTimer = null;
+function showToast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.hidden = true; }, 2600);
+}
+function copyText(text, doneMsg){
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); showToast(doneMsg); }
+    catch (err) { showToast("Copy failed — long-press to copy instead"); }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(text).then(function(){ showToast(doneMsg); }, fallback);
+  else fallback();
+}
+function shareEventById(id){
+  var e = null;
+  for (var i = 0; i < events.length; i++)
+    if (events[i].id === id) { e = events[i]; break; }
+  if (!e) return;
+  var text = shareText(e);
+  if (navigator.share){
+    navigator.share({ title: e.name, text: text }).catch(function(err){
+      if (!err || err.name !== "AbortError")
+        copyText(text, "Copied — paste it anywhere");
+    });
+  } else copyText(text, "Copied — paste it anywhere");
 }
 
 function cardHtml(e){
@@ -369,11 +521,14 @@ function cardHtml(e){
   if (genres) html += '<p class="genres">' + esc(genres) + "</p>";
   html += '<div class="foot"><span class="price' + (gone ? " muted" : "") + '">' +
     esc(priceLabel(e)) + "</span>";
+  html += '<span class="spacer"></span>';
   if (link && !gone)
     html += '<a class="tickets" href="' + esc(link) +
       '" target="_blank" rel="noopener">Get tickets</a>';
   else if (statusNote)
     html += '<span class="status">' + statusNote + "</span>";
+  html += '<button type="button" class="sharebtn" data-share="' + esc(e.id) +
+    '" aria-label="Share ' + esc(e.name) + '">' + SHARE_ICON + "</button>";
   html += "</div></div></article>";
   return html;
 }
@@ -386,13 +541,13 @@ function render(){
   }).length;
   document.getElementById("count").textContent =
     list.length + (list.length === 1 ? " night" : " nights") +
-    (state.when === "all" && !state.zone && !state.type
+    (state.when === "all" && !state.zone && !state.type && !state.genre && !state.q
       ? " listed · " + weekendCount + " this weekend (" + fmtDay(fri) + " – " + fmtDay(sun) + ")"
       : " match");
   if (!list.length){
     document.getElementById("list").innerHTML =
-      '<div class="msg"><strong>Nothing matches that filter right now.</strong> ' +
-      "Try All upcoming — listings are updated daily.</div>";
+      '<div class="msg"><strong>Nothing matches that right now.</strong> ' +
+      "Try clearing the search or filters — listings are updated daily.</div>";
     return;
   }
   var html = "", currentDay = null;
@@ -409,6 +564,27 @@ function render(){
   document.getElementById("list").innerHTML = html;
 }
 
+function renderGenres(){
+  var counts = {};
+  events.forEach(function(e){
+    genresOf(e).forEach(function(g){ counts[g] = (counts[g] || 0) + 1; });
+  });
+  var genres = Object.keys(counts).filter(function(g){ return counts[g] >= 3; })
+    .sort(function(a, b){ return counts[b] - counts[a]; });
+  var nav = document.getElementById("genres");
+  nav.innerHTML = genres.map(function(g){
+    return '<button type="button" class="pill" data-genre="' + esc(g) +
+      '" aria-pressed="' + (state.genre === g) + '">' + esc(g) + "</button>";
+  }).join("");
+  Array.prototype.forEach.call(nav.querySelectorAll(".pill"), function(btn){
+    btn.addEventListener("click", function(){
+      var g = btn.getAttribute("data-genre");
+      state.genre = state.genre === g ? null : g;
+      renderGenres();
+      render();
+    });
+  });
+}
 function renderPills(){
   var nav = document.getElementById("filters");
   nav.innerHTML = PILLS.map(function(p, i){
@@ -444,13 +620,28 @@ function detailHtml(e){
     (e.endDate && e.endDate !== e.date ? " – " + fmtDay(e.endDate) : "") +
     (e.doorsTime ? " · Doors " + e.doorsTime : "");
   var where = [e.venueName, e.area].filter(Boolean).join(" · ");
-  var html = '<div class="dposter">';
-  if (img) html += '<img src="' + esc(img) + '" alt="' + esc(e.name) +
+  var hasLineup = Array.isArray(e.djs) && e.djs.length > 0;
+  var poster = '<div class="dposter">';
+  if (img) poster += '<img src="' + esc(img) + '" alt="' + esc(e.name) +
     ' poster" onerror="this.outerHTML=\'<div class=&quot;noimg&quot;>Official poster not published yet</div>\'">';
-  else html += '<div class="noimg">Official poster not published yet</div>';
-  if (soldOut) html += '<span class="ribbon">SOLD OUT</span>';
-  if (cancelled) html += '<span class="ribbon cancelled">CANCELLED</span>';
-  html += '</div><div class="dbody">';
+  else poster += '<div class="noimg">Official poster not published yet</div>';
+  if (soldOut) poster += '<span class="ribbon">SOLD OUT</span>';
+  if (cancelled) poster += '<span class="ribbon cancelled">CANCELLED</span>';
+  if (hasLineup) poster += '<span class="flip-hint">Tap poster for lineup</span>';
+  poster += "</div>";
+  var html;
+  if (hasLineup){
+    /* Flip-the-flyer, as in the app: lineup on the back, only when
+       the event actually has one. */
+    html = '<div class="flipwrap"><div class="flipper" id="flipper" tabindex="0" ' +
+      'role="button" aria-label="Tap poster to see the DJ lineup">' +
+      '<div class="face front">' + poster + '</div>' +
+      '<div class="face back" id="flipBack"><h4>Lineup</h4><ul class="fliplineup">' +
+      e.djs.map(function(d){ return "<li>" + esc(d) + "</li>"; }).join("") +
+      '</ul><div class="scrollclue">Scroll for more \u2193</div>' +
+      '<p class="flip-back-hint">Tap to flip back</p></div></div></div>';
+  } else html = poster;
+  html += '<div class="dbody">';
   html += '<div class="chips"><span class="type' + typeClass + '">' + label + "</span>";
   genresOf(e).forEach(function(g){
     html += '<span class="genre">' + esc(g) + "</span>";
@@ -476,11 +667,6 @@ function detailHtml(e){
   }
   if (e.description)
     html += '<div class="dsec"><p class="ddesc">' + esc(e.description) + "</p></div>";
-  if (Array.isArray(e.djs) && e.djs.length){
-    html += '<div class="dsec"><h4>Lineup</h4><ul class="lineup">';
-    e.djs.forEach(function(d){ html += "<li>" + esc(d) + "</li>"; });
-    html += "</ul></div>";
-  }
   var tiers = Array.isArray(e.priceTiers) ? e.priceTiers : [];
   if (tiers.length){
     html += '<div class="dsec"><h4>Tickets</h4><ul class="tiers">';
@@ -517,11 +703,49 @@ function detailHtml(e){
     });
     html += "</ul></div>";
   }
+  var rideAddr = rideAddress(e);
+  if (rideAddr){
+    html += '<div class="dsec"><h4>Get there</h4><div class="rides">' +
+      '<button type="button" class="ride bolt" data-ride="bolt">Bolt</button>' +
+      '<button type="button" class="ride indrive" data-ride="indrive">inDrive</button>' +
+      '</div><p class="tnote-line" style="margin-top:8px">Copies the venue ' +
+      "address, then opens the app — paste it as your destination.</p></div>";
+  }
+  html += '<button type="button" class="dshare" data-share="' + esc(e.id) + '">' +
+    SHARE_ICON + "Share event</button>";
   html += '<p class="dapp">Follow events, mark attending and share your picks in the free ' +
     '<a href="https://play.google.com/store/apps/details?id=com.ravewatchlagos.ravewatchlagos">Android</a> / ' +
     '<a href="https://apps.apple.com/app/id6843668416">iPhone</a> app.</p>';
   html += "</div>";
   return html;
+}
+
+/* Ride address, mirroring the app's rideAddress: place parts +
+   ", Lagos"; nothing when the venue is undisclosed/TBA. */
+function rideAddress(e){
+  var flags = /undisclosed|tba|to be announced|secret location/i;
+  var place = e.address || [e.venueName, e.area].filter(Boolean).join(", ");
+  if (!place || flags.test(place)) return null;
+  return /,\s*lagos\s*$/i.test(place) ? place : place + ", Lagos";
+}
+/* Web ride behaviour: neither app offers a working destination
+   deep link (same finding as the app), so copy the address, then
+   open the app's store page on phones (tap Open if installed) or
+   its website on desktop — never a dead button. */
+function openRide(kind, e){
+  var addr = rideAddress(e);
+  if (addr) copyText(addr, "Address copied — paste it in " +
+    (kind === "bolt" ? "Bolt" : "inDrive"));
+  var ua = navigator.userAgent || "";
+  var url;
+  if (/android/i.test(ua))
+    url = "https://play.google.com/store/apps/details?id=" +
+      (kind === "bolt" ? "ee.mtakso.client" : "sinet.startup.inDriver");
+  else if (/iphone|ipad|ipod/i.test(ua))
+    url = "https://apps.apple.com/app/id" +
+      (kind === "bolt" ? "675033630" : "780125801");
+  else url = kind === "bolt" ? "https://bolt.eu" : "https://indrive.com";
+  window.open(url, "_blank", "noopener");
 }
 
 var detailOpenId = null;
@@ -536,6 +760,15 @@ function openDetail(id, pushHash){
   document.getElementById("detailSheet").scrollTop = 0;
   document.body.classList.add("locked");
   document.getElementById("detailClose").focus();
+  var back = document.getElementById("flipBack");
+  if (back){
+    var checkClue = function(){
+      back.classList.toggle("has-more",
+        back.scrollHeight - back.clientHeight - back.scrollTop > 24);
+    };
+    back.addEventListener("scroll", checkClue);
+    requestAnimationFrame(checkClue);
+  }
   if (pushHash && location.hash !== "#event/" + id)
     history.pushState(null, "", "#event/" + encodeURIComponent(id));
 }
@@ -561,9 +794,51 @@ document.getElementById("detailBackdrop").addEventListener("click", function(){
 document.addEventListener("keydown", function(ev){
   if (ev.key === "Escape") closeDetail(false);
 });
+document.getElementById("detailContent").addEventListener("click", function(ev){
+  var shareBtn = ev.target.closest("[data-share]");
+  if (shareBtn){ shareEventById(shareBtn.getAttribute("data-share")); return; }
+  var rideBtn = ev.target.closest("[data-ride]");
+  if (rideBtn){
+    var e = null;
+    for (var i = 0; i < events.length; i++)
+      if (events[i].id === detailOpenId) { e = events[i]; break; }
+    if (e) openRide(rideBtn.getAttribute("data-ride"), e);
+    return;
+  }
+  var flipper = ev.target.closest("#flipper");
+  if (flipper && !ev.target.closest("a")){
+    var flipped = flipper.classList.toggle("flipped");
+    flipper.setAttribute("aria-label", flipped
+      ? "Tap to flip back to the poster" : "Tap poster to see the DJ lineup");
+  }
+});
+document.getElementById("detailContent").addEventListener("keydown", function(ev){
+  if (ev.key !== "Enter" && ev.key !== " ") return;
+  var flipper = ev.target.closest && ev.target.closest("#flipper");
+  if (flipper && ev.target === flipper){
+    ev.preventDefault();
+    flipper.click();
+  }
+});
+var searchInput = document.getElementById("search");
+var searchClear = document.getElementById("searchClear");
+searchInput.addEventListener("input", function(){
+  state.q = normText(searchInput.value.trim());
+  searchClear.hidden = !searchInput.value;
+  render();
+});
+searchClear.addEventListener("click", function(){
+  searchInput.value = "";
+  state.q = "";
+  searchClear.hidden = true;
+  render();
+  searchInput.focus();
+});
 window.addEventListener("hashchange", openFromHash);
 window.addEventListener("popstate", openFromHash);
 document.getElementById("list").addEventListener("click", function(ev){
+  var shareBtn = ev.target.closest("[data-share]");
+  if (shareBtn){ shareEventById(shareBtn.getAttribute("data-share")); return; }
   if (ev.target.closest("a")) return; /* Get tickets keeps its own action */
   var card = ev.target.closest(".card[data-id]");
   if (card) openDetail(card.getAttribute("data-id"), true);
@@ -585,6 +860,7 @@ fetch(FEED_URL, { cache: "no-cache" })
   })
   .then(function(data){
     events = Array.isArray(data) ? data : (data.events || []);
+    renderGenres();
     render();
     openFromHash(); /* deep link: #event/<id> */
   })
