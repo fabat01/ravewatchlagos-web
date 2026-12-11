@@ -315,8 +315,8 @@ function matchesType(e, label){
   return spansBoth(e) || typeLabel(e) === label;
 }
 
-/* ---- Dates, in Africa/Lagos. Yesterday's nights stay visible
-   (they run past midnight), mirroring the app. ---- */
+/* ---- Dates, in Africa/Lagos. Yesterday has its own pill;
+   All upcoming starts today, including multi-day events still running. ---- */
 function lagosToday(){
   var parts = new Intl.DateTimeFormat("en-CA", {timeZone:"Africa/Lagos",
     year:"numeric", month:"2-digit", day:"2-digit"}).format(new Date());
@@ -413,6 +413,7 @@ function visibleEvents(){
     ? weekendRange(today, WEEKEND_OFFSETS[state.when]) : null;
   return events.filter(function(e){
     if (!e || !e.date || lastDay(e) < yesterday) return false;
+    if (state.when === "all" && lastDay(e) < today) return false;
     if (state.when === "yesterday" && !overlaps(e, yesterday, yesterday)) return false;
     if (state.when === "tonight" && !overlaps(e, today, today)) return false;
     if (wknd && !overlaps(e, wknd.fri, wknd.sun)) return false;
@@ -428,6 +429,17 @@ function visibleEvents(){
     return a.date < b.date ? -1 : a.date > b.date ? 1 :
       String(a.name).localeCompare(String(b.name));
   });
+}
+
+function upcomingRange(){
+  var start = null, end = null;
+  events.forEach(function(e){
+    if (!e || !e.date || lastDay(e) < today) return;
+    var first = e.date < today ? today : e.date;
+    if (!start || first < start) start = first;
+    if (!end || lastDay(e) > end) end = lastDay(e);
+  });
+  return start && end ? { start: start, end: end } : null;
 }
 
 function sectionLabel(iso){
@@ -549,17 +561,12 @@ function cardHtml(e){
 
 function render(){
   var list = visibleEvents();
-  var thisWknd = weekendRange(today, 0);
-  var weekendCount = events.filter(function(e){
-    return e && e.date && overlaps(e, thisWknd.fri, thisWknd.sun);
-  }).length;
   var noOtherFilters = !state.zone && !state.type && !state.genre && !state.q;
   var countText = list.length + (list.length === 1 ? " night" : " nights");
-  if (state.when === "all" && noOtherFilters){
-    countText += " listed · all upcoming · " + weekendCount + " this weekend (" +
-      fmtDay(thisWknd.fri) + " – " + fmtDay(thisWknd.sun) + ")";
-  } else if (state.when === "all"){
-    countText += " match · all upcoming";
+  if (state.when === "all"){
+    var range = upcomingRange();
+    countText += (noOtherFilters ? " listed" : " match") + " · all upcoming" +
+      (range ? " (" + fmtDay(range.start) + " – " + fmtDay(range.end) + ")" : "");
   } else if (state.when === "yesterday"){
     countText += (noOtherFilters ? " yesterday (" : " match · yesterday (") +
       fmtDay(addDays(today, -1)) + ")";
@@ -580,11 +587,12 @@ function render(){
   }
   var html = "", currentDay = null;
   list.forEach(function(e){
-    if (e.date !== currentDay){
+    var groupDay = state.when === "all" && e.date < today ? today : e.date;
+    if (groupDay !== currentDay){
       if (currentDay !== null) html += "</div>";
-      currentDay = e.date;
-      html += '<h2 class="day">' + esc(sectionLabel(e.date)) +
-        '<span class="sub">' + esc(fmtDay(e.date)) + '</span></h2><div class="grid">';
+      currentDay = groupDay;
+      html += '<h2 class="day">' + esc(sectionLabel(groupDay)) +
+        '<span class="sub">' + esc(fmtDay(groupDay)) + '</span></h2><div class="grid">';
     }
     html += cardHtml(e);
   });
