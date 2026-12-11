@@ -45,7 +45,7 @@
   .pill{appearance:none;border:1px solid var(--line);background:var(--bg2);color:var(--muted);
     font:inherit;font-size:15px;font-weight:600;padding:8px 16px;border-radius:999px;cursor:pointer}
   .pill[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:#fff}
-  .count{color:var(--faint);font-size:14px;margin:10px 2px 4px;min-height:20px}
+  .count{color:var(--yellow);font-size:14px;font-weight:700;margin:10px 2px 4px;min-height:20px}
   h2.day{font-size:22px;font-weight:800;margin:26px 0 12px}
   h2.day .sub{color:var(--faint);font-size:15px;font-weight:500;margin-left:8px}
   .grid{display:grid;grid-template-columns:1fr;gap:16px}
@@ -554,14 +554,17 @@ function render(){
   var noOtherFilters = !state.zone && !state.type && !state.genre && !state.q;
   var countText = list.length + (list.length === 1 ? " night" : " nights");
   if (state.when === "all" && noOtherFilters){
-    countText += " listed · " + weekendCount + " this weekend (" +
+    countText += " listed · all upcoming · " + weekendCount + " this weekend (" +
       fmtDay(thisWknd.fri) + " – " + fmtDay(thisWknd.sun) + ")";
+  } else if (state.when === "all"){
+    countText += " match · all upcoming";
+  } else if (state.when === "tonight"){
+    countText += (noOtherFilters ? " tonight (" : " match · tonight (") +
+      fmtDay(today) + ")";
   } else if (state.when in WEEKEND_OFFSETS){
     var sel = weekendRange(today, WEEKEND_OFFSETS[state.when]);
     countText += (noOtherFilters ? " " : " match · ") + WEEKEND_LABELS[state.when] +
       " (" + fmtDay(sel.fri) + " – " + fmtDay(sel.sun) + ")";
-  } else {
-    countText += " match";
   }
   document.getElementById("count").textContent = countText;
   if (!list.length){
