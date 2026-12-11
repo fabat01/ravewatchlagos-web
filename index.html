@@ -315,12 +315,13 @@ function matchesType(e, label){
   return spansBoth(e) || typeLabel(e) === label;
 }
 
-/* ---- Dates, in Africa/Lagos. Yesterday has its own pill;
-   All upcoming starts today, including multi-day events still running. ---- */
-function lagosToday(){
-  var parts = new Intl.DateTimeFormat("en-CA", {timeZone:"Africa/Lagos",
-    year:"numeric", month:"2-digit", day:"2-digit"}).format(new Date());
-  return parts; /* YYYY-MM-DD */
+/* ---- Dates use the visitor's device-local calendar date, matching the app.
+   Yesterday has its own pill; All upcoming starts today, including
+   multi-day events still running. Event dates themselves are not converted. ---- */
+function localToday(){
+  var d = new Date();
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
 }
 function dayMs(iso){ /* date-only -> ms at UTC noon, DST-proof */
   var p = iso.split("-");
@@ -395,7 +396,7 @@ var PILLS = [
   { group:"type", value:"RAVE",       label:"Rave" },
   { group:"type", value:"CLUB PARTY", label:"Club Party" }
 ];
-var events = [], today = lagosToday();
+var events = [], today = localToday();
 
 function normText(x){
   return String(x == null ? "" : x).toLowerCase()
