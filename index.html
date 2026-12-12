@@ -175,6 +175,8 @@
     padding:12px 20px;border-radius:999px;z-index:80;max-width:92vw;
     text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.45)}
   #toast[hidden]{display:none}
+  #toTop{position:fixed;right:16px;bottom:16px;z-index:40;display:none;appearance:none;border:1px solid var(--line);background:var(--violet2);color:#14071f;font:inherit;font-weight:700;font-size:15px;padding:10px 16px;border-radius:999px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.45)}
+  #toTop.show{display:block}
 </style>
   <meta name="google-site-verification" content="sDRB30cdUjI-V4E6FkZQ2TCeVcvmQgRh3TGwW6vX4BI" />
 </head>
@@ -211,8 +213,12 @@
     <p>Listings updated daily &middot; Get the app to follow events, mark attending and share your picks.</p>
     <p style="margin-top:8px">RaveWatchLagos lists 18+ nightlife events. Please drink responsibly.
       &middot; <a href="https://fabat01.github.io/ravewatchlagos-data/privacy-policy.html">Privacy policy</a></p>
+    <p style="margin-top:8px">Enquiries: <a href="mailto:ravewatchlagos@gmail.com">ravewatchlagos@gmail.com</a></p>
+    <p style="margin-top:8px">&copy; 2026 Akinfolarin Abatan</p>
   </footer>
 </div>
+
+<button type="button" id="toTop" aria-label="Back to top">&uarr; Top</button>
 
 <div id="toast" hidden role="status" aria-live="polite"></div>
 
@@ -924,6 +930,16 @@ fetch(FEED_URL, { cache: "no-cache" })
       "Check your connection and refresh — or get the free app above: every Lagos " +
       "rave and club party, one list, updated daily.</div>";
   });
+
+/* Back to top */
+(function(){
+  var btn = document.getElementById('toTop');
+  if (!btn) return;
+  function onScroll(){ btn.classList.toggle('show', window.scrollY > 600); }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+  btn.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+})();
 </script>
 </body>
 </html>
