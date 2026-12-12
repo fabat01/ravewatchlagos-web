@@ -95,6 +95,18 @@
   .appbanner p{color:var(--muted);font-size:15px;margin-top:3px}
   .appbanner .stores{margin:0}
   .appbanner .store{padding:10px 16px;font-size:15px}
+  /* One gentle attention flash the first time a banner scrolls
+     into view (class added by IntersectionObserver, which then
+     unobserves it — scrolling back up never re-flashes). */
+  @keyframes bannerFlash{
+    0%{box-shadow:0 0 0 0 rgba(250,204,21,0);border-color:var(--violet)}
+    35%{box-shadow:0 0 22px 4px rgba(250,204,21,.55);border-color:var(--yellow)}
+    100%{box-shadow:0 0 0 0 rgba(250,204,21,0);border-color:var(--violet)}
+  }
+  .appbanner.flash{animation:bannerFlash 1.2s ease-out 1}
+  @media (prefers-reduced-motion: reduce){
+    .appbanner.flash{animation:none}
+  }
   .msg{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:20px;
     color:var(--muted);font-size:16px;margin-top:20px}
   .msg strong{color:var(--text)}
@@ -652,6 +664,31 @@ function appBannerHtml(){
     "</div></aside>";
 }
 
+/* Flash each download banner once when it first scrolls into
+   view, to draw the eye without nagging. No IntersectionObserver
+   or reduced-motion preference: banners simply show, no flash.
+   The header download ask never flashes — only in-feed banners. */
+var bannerObserver = null;
+if ("IntersectionObserver" in window &&
+    !(window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches)){
+  bannerObserver = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting){
+        en.target.classList.add("flash");
+        bannerObserver.unobserve(en.target);
+      }
+    });
+  }, {threshold: 0.4});
+}
+function watchBanners(){
+  if (!bannerObserver) return;
+  bannerObserver.disconnect();
+  Array.prototype.forEach.call(
+    document.querySelectorAll("#list .appbanner"),
+    function(el){ bannerObserver.observe(el); });
+}
+
 function render(){
   var list = visibleEvents();
   var noOtherFilters = !state.zone && !state.type && !state.genre && !state.q;
@@ -706,6 +743,7 @@ function render(){
   if (list.length < 9) html += appBannerHtml();
   html += "</div>";
   document.getElementById("list").innerHTML = html;
+  watchBanners();
 }
 
 function renderGenres(){
