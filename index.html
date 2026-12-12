@@ -95,15 +95,16 @@
   .appbanner p{color:var(--muted);font-size:15px;margin-top:3px}
   .appbanner .stores{margin:0}
   .appbanner .store{padding:10px 16px;font-size:15px}
-  /* One gentle attention flash the first time a banner scrolls
-     into view (class added by IntersectionObserver, which then
-     unobserves it — scrolling back up never re-flashes). */
+  /* Two gentle attention flashes the first time a banner scrolls
+     into view, then it settles for good (class added by
+     IntersectionObserver, which then unobserves it — scrolling
+     back up never re-flashes). */
   @keyframes bannerFlash{
     0%{box-shadow:0 0 0 0 rgba(250,204,21,0);border-color:var(--violet)}
     35%{box-shadow:0 0 22px 4px rgba(250,204,21,.55);border-color:var(--yellow)}
     100%{box-shadow:0 0 0 0 rgba(250,204,21,0);border-color:var(--violet)}
   }
-  .appbanner.flash{animation:bannerFlash 1.2s ease-out 1}
+  .appbanner.flash{animation:bannerFlash 1s ease-out 2}
   @media (prefers-reduced-motion: reduce){
     .appbanner.flash{animation:none}
   }
