@@ -750,7 +750,7 @@ function render(){
   });
   /* Lists shorter than the spacing still get one download ask,
      at the end. */
-  if (list.length < bannerEvery) html += appBannerHtml();
+  if (list.length && list.length <= bannerEvery) html += appBannerHtml();
   html += "</div>";
   document.getElementById("list").innerHTML = html;
   watchBanners();
