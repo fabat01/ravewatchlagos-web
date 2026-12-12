@@ -359,6 +359,7 @@ var PILLS = [
   { group:"when", value:"all",     label:"All upcoming" },
   { group:"when", value:"yesterday", label:"Yesterday" },
   { group:"when", value:"tonight", label:"Tonight" },
+  { group:"when", value:"tomorrow", label:"Tomorrow" },
   { group:"when", value:"weekend", label:"This weekend" },
   { group:"when", value:"next-weekend", label:"Next weekend" },
   { group:"when", value:"weekend-after-next", label:"Weekend after next" },
@@ -450,6 +451,7 @@ function matchesSearch(e, q){
 }
 function visibleEvents(){
   var yesterday = addDays(today, -1);
+  var tomorrow = addDays(today, 1);
   var wknd = state.when in WEEKEND_OFFSETS
     ? weekendRange(today, WEEKEND_OFFSETS[state.when]) : null;
   return events.filter(function(e){
@@ -457,6 +459,7 @@ function visibleEvents(){
     if (state.when === "all" && lastDay(e) < today) return false;
     if (state.when === "yesterday" && !overlaps(e, yesterday, yesterday)) return false;
     if (state.when === "tonight" && !overlaps(e, today, today)) return false;
+    if (state.when === "tomorrow" && !overlaps(e, tomorrow, tomorrow)) return false;
     if (wknd && !overlaps(e, wknd.fri, wknd.sun)) return false;
     if (state.zone){
       var z = zoneOfArea(e.area);
@@ -620,6 +623,9 @@ function render(){
   } else if (state.when === "tonight"){
     countText += (noOtherFilters ? " tonight (" : " match · tonight (") +
       fmtDay(today) + ")";
+  } else if (state.when === "tomorrow"){
+    countText += (noOtherFilters ? " tomorrow (" : " match · tomorrow (") +
+      fmtDay(addDays(today, 1)) + ")";
   } else if (state.when in WEEKEND_OFFSETS){
     var sel = weekendRange(today, WEEKEND_OFFSETS[state.when]);
     countText += (noOtherFilters ? " " : " match · ") + WEEKEND_LABELS[state.when] +
