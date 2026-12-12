@@ -431,8 +431,21 @@ function justAddedFallback(data){
   });
   return ids;
 }
+var JA_CACHE_KEY = "rwl-justadded-v1";
 function computeJustAdded(data){
-  var fallback = function(){ setJustAdded(justAddedFallback(data)); };
+  var gen = String((data && data.generatedAt) || "");
+  try {
+    var jc = JSON.parse(localStorage.getItem(JA_CACHE_KEY) || "null");
+    if (jc && jc.generatedAt === gen && Array.isArray(jc.ids)){
+      setJustAdded(jc.ids); return;
+    }
+  } catch(e){}
+  var remember = function(ids){
+    try { localStorage.setItem(JA_CACHE_KEY,
+      JSON.stringify({ generatedAt: gen, ids: ids })); } catch(e){}
+    setJustAdded(ids);
+  };
+  var fallback = function(){ remember(justAddedFallback(data)); };
   fetch("https://api.github.com/repos/fabat01/ravewatchlagos-data/commits?path=events.json&per_page=2")
     .then(function(r){ if (!r.ok) throw new Error("api " + r.status); return r.json(); })
     .then(function(commits){
@@ -453,7 +466,7 @@ function computeJustAdded(data){
       /* An edition that added nothing leaves the app's list as it
          was; the changeLog fallback approximates that better than
          an empty list. */
-      if (!fresh.length) fallback(); else setJustAdded(fresh);
+      if (!fresh.length) fallback(); else remember(fresh);
     })
     .catch(fallback);
 }
@@ -597,7 +610,7 @@ function cardHtml(e){
     esc(e.id) + '" tabindex="0" role="button" aria-label="' + esc(e.name) + ' — view details">';
   html += '<div class="poster">';
   if (img) html += '<img src="' + esc(img) + '" alt="' + esc(e.name) +
-    ' poster" loading="lazy" onerror="this.outerHTML=\'<div class=&quot;noimg&quot;>Official poster not published yet</div>\'">';
+    ' poster" loading="lazy" decoding="async" onerror="this.outerHTML=\'<div class=&quot;noimg&quot;>Official poster not published yet</div>\'">';
   else html += '<div class="noimg">Official poster not published yet</div>';
   if (soldOut) html += '<span class="ribbon">SOLD OUT</span>';
   if (cancelled) html += '<span class="ribbon cancelled">CANCELLED</span>';
@@ -730,7 +743,7 @@ function detailHtml(e){
   var hasLineup = Array.isArray(e.djs) && e.djs.length > 0;
   var poster = '<div class="dposter">';
   if (img) poster += '<img src="' + esc(img) + '" alt="' + esc(e.name) +
-    ' poster" onerror="this.outerHTML=\'<div class=&quot;noimg&quot;>Official poster not published yet</div>\'">';
+    ' poster" loading="lazy" decoding="async" onerror="this.outerHTML=\'<div class=&quot;noimg&quot;>Official poster not published yet</div>\'">';
   else poster += '<div class="noimg">Official poster not published yet</div>';
   if (soldOut) poster += '<span class="ribbon">SOLD OUT</span>';
   if (cancelled) poster += '<span class="ribbon cancelled">CANCELLED</span>';
@@ -960,20 +973,52 @@ document.getElementById("list").addEventListener("keydown", function(ev){
   }
 });
 
+/* ---- Feed cache: stale-while-revalidate, like the app. Render
+   instantly from the last downloaded edition (localStorage), then
+   refresh in the background; a newer edition re-renders in place
+   with filters/search untouched and scroll preserved. Offline or
+   failed refresh keeps the cached list — never a blank page when
+   a cache exists. No service worker: Pages path scope + update
+   complexity outweigh the gain over this. ---- */
+var FEED_CACHE_KEY = "rwl-feed-v1";
+var shownGeneratedAt = null;
+function applyFeed(data, preserveScroll){
+  var y = preserveScroll ? window.scrollY : 0;
+  events = Array.isArray(data) ? data : (data.events || []);
+  shownGeneratedAt = String((data && data.generatedAt) || "");
+  renderGenres();
+  render();
+  computeJustAdded(data);
+  openFromHash(); /* deep link: #event/<id> */
+  if (preserveScroll && y > 0) window.scrollTo(0, y);
+}
 renderPills();
+var cachedFeed = null;
+try {
+  var rawCache = localStorage.getItem(FEED_CACHE_KEY);
+  if (rawCache){
+    var parsedCache = JSON.parse(rawCache);
+    if (parsedCache && parsedCache.data &&
+        Array.isArray(parsedCache.data.events)) cachedFeed = parsedCache;
+  }
+} catch(e){ cachedFeed = null; }
+if (cachedFeed) applyFeed(cachedFeed.data, false);
 fetch(FEED_URL, { cache: "no-cache" })
   .then(function(r){
     if (!r.ok) throw new Error("feed " + r.status);
     return r.json();
   })
   .then(function(data){
-    events = Array.isArray(data) ? data : (data.events || []);
-    renderGenres();
-    render();
-    computeJustAdded(data);
-    openFromHash(); /* deep link: #event/<id> */
+    try {
+      localStorage.setItem(FEED_CACHE_KEY, JSON.stringify({
+        generatedAt: String((data && data.generatedAt) || ""),
+        fetchedAt: Date.now(), data: data }));
+    } catch(e){ /* quota/private mode: network-only, still fine */ }
+    if (String((data && data.generatedAt) || "") !== shownGeneratedAt)
+      applyFeed(data, !!cachedFeed);
   })
   .catch(function(){
+    if (cachedFeed) return; /* keep showing the cached edition */
     document.getElementById("count").textContent = "";
     document.getElementById("list").innerHTML =
       '<div class="msg"><strong>The live list could not load just now.</strong> ' +
