@@ -723,9 +723,7 @@ function render(){
   if (!list.length){
     document.getElementById("list").innerHTML =
       '<div class="msg"><strong>Nothing matches that right now.</strong> ' +
-      "Try clearing the search or filters — listings are updated daily.</div>" +
-      '<div class="grid">' + appBannerHtml() + "</div>";
-    watchBanners();
+      "Try clearing the search or filters — listings are updated daily.</div>";
     return;
   }
   var html = "", currentDay = null, cardCount = 0;
