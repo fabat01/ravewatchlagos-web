@@ -85,6 +85,16 @@
   .tickets{background:var(--violet);color:#fff;font-weight:700;font-size:15px;text-decoration:none;
     padding:9px 16px;border-radius:10px;white-space:nowrap}
   .tickets:active{opacity:.85}
+  /* ---- In-feed app download banner ---- */
+  .appbanner{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:14px;
+    background:linear-gradient(135deg,#2b1450,#1d0b38);border:1px solid var(--violet);
+    border-radius:16px;padding:18px}
+  .appbanner .applogo{width:56px;height:56px;border-radius:14px;flex:none}
+  .appbanner .apptext{flex:1;min-width:200px}
+  .appbanner h3{font-size:20px;font-weight:800;line-height:1.25}
+  .appbanner p{color:var(--muted);font-size:15px;margin-top:3px}
+  .appbanner .stores{margin:0}
+  .appbanner .store{padding:10px 16px;font-size:15px}
   .msg{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:20px;
     color:var(--muted);font-size:16px;margin-top:20px}
   .msg strong{color:var(--text)}
@@ -618,6 +628,30 @@ function cardHtml(e){
   return html;
 }
 
+/* ---- In-feed app download banner: the site's job is to pull
+   visitors into the app, so the download ask repeats every 9 cards
+   while scrolling. Full-width grid row, violet-tinted so it reads
+   as the app promo, not an event. No sticky bar, no popup. ---- */
+var PLAY_ICON = '<svg viewBox="0 0 512 512" aria-hidden="true" focusable="false">' +
+  '<path fill="#00d2ff" d="M70 40v432l175-216z"/>' +
+  '<path fill="#00f076" d="M70 40l265 165-90 51z"/>' +
+  '<path fill="#ffce00" d="M335 205l115 51-115 51-90-51z"/>' +
+  '<path fill="#ff3a44" d="M70 472l175-216 90 51z"/></svg>';
+var APPLE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+  '<path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.702"/></svg>';
+function appBannerHtml(){
+  var logoEl = document.querySelector("h1 .logo-r");
+  var logo = logoEl ? '<img class="applogo" src="' + logoEl.getAttribute("src") +
+    '" alt="RaveWatchLagos app logo">' : "";
+  return '<aside class="appbanner" aria-label="Download the RaveWatchLagos app">' + logo +
+    '<div class="apptext"><h3>Get the RaveWatchLagos app</h3>' +
+    "<p>Follow events, mark the nights you're attending, and keep your picks in one place.</p></div>" +
+    '<div class="stores">' +
+    '<a class="store" href="' + PLAY_URL + '">' + PLAY_ICON + "Google Play</a>" +
+    '<a class="store" href="' + APPSTORE_URL + '">' + APPLE_ICON + "App Store</a>" +
+    "</div></aside>";
+}
+
 function render(){
   var list = visibleEvents();
   var noOtherFilters = !state.zone && !state.type && !state.genre && !state.q;
@@ -651,7 +685,7 @@ function render(){
       "Try clearing the search or filters — listings are updated daily.</div>";
     return;
   }
-  var html = "", currentDay = null;
+  var html = "", currentDay = null, cardCount = 0;
   list.forEach(function(e){
     var groupDay = state.when === "all" && e.date < today ? today : e.date;
     if (groupDay !== currentDay){
@@ -661,7 +695,15 @@ function render(){
         '<span class="sub">' + esc(fmtDay(groupDay)) + '</span></h2><div class="grid">';
     }
     html += cardHtml(e);
+    cardCount++;
+    /* Download banner every 9 cards (never at the top — the header
+       ask covers that; never after the final card of a long list).
+       It lands inside the current day's grid, so a section header is
+       never split from its first card. */
+    if (cardCount % 9 === 0 && cardCount < list.length) html += appBannerHtml();
   });
+  /* Short filtered lists still get one download ask, at the end. */
+  if (list.length < 9) html += appBannerHtml();
   html += "</div>";
   document.getElementById("list").innerHTML = html;
 }
