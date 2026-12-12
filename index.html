@@ -642,9 +642,12 @@ function cardHtml(e){
 }
 
 /* ---- In-feed app download banner: the site's job is to pull
-   visitors into the app, so the download ask repeats every 9 cards
-   while scrolling. Full-width grid row, violet-tinted so it reads
-   as the app promo, not an event. No sticky bar, no popup. ---- */
+   visitors into the app, so the download ask repeats while
+   scrolling — every 9 cards on long December lists, tightening
+   to every 7, then every 6, as lists shorten off-season, so the
+   ask density stays similar whatever the feed size. Full-width
+   grid row, violet-tinted so it reads as the app promo, not an
+   event. No sticky bar, no popup. ---- */
 var PLAY_ICON = '<svg viewBox="0 0 512 512" aria-hidden="true" focusable="false">' +
   '<path fill="#00d2ff" d="M70 40v432l175-216z"/>' +
   '<path fill="#00f076" d="M70 40l265 165-90 51z"/>' +
@@ -724,6 +727,10 @@ function render(){
     return;
   }
   var html = "", currentDay = null, cardCount = 0;
+  /* Adaptive banner spacing from the filtered list size, so the
+     download ask keeps a similar density in quiet months:
+     >60 cards every 9, 25–60 every 7, under 25 every 6. */
+  var bannerEvery = list.length > 60 ? 9 : list.length >= 25 ? 7 : 6;
   list.forEach(function(e){
     var groupDay = state.when === "all" && e.date < today ? today : e.date;
     if (groupDay !== currentDay){
@@ -734,14 +741,16 @@ function render(){
     }
     html += cardHtml(e);
     cardCount++;
-    /* Download banner every 9 cards (never at the top — the header
-       ask covers that; never after the final card of a long list).
+    /* Download banner every bannerEvery cards (never at the top —
+       the header ask covers that; never after the final card).
        It lands inside the current day's grid, so a section header is
        never split from its first card. */
-    if (cardCount % 9 === 0 && cardCount < list.length) html += appBannerHtml();
+    if (cardCount % bannerEvery === 0 && cardCount < list.length)
+      html += appBannerHtml();
   });
-  /* Short filtered lists still get one download ask, at the end. */
-  if (list.length < 9) html += appBannerHtml();
+  /* Lists shorter than the spacing still get one download ask,
+     at the end. */
+  if (list.length < bannerEvery) html += appBannerHtml();
   html += "</div>";
   document.getElementById("list").innerHTML = html;
   watchBanners();
