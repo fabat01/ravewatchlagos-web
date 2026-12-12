@@ -175,39 +175,6 @@
     padding:12px 20px;border-radius:999px;z-index:80;max-width:92vw;
     text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.45)}
   #toast[hidden]{display:none}
-  /* ---- Flip-the-flyer ---- */
-  .flipwrap{perspective:1200px;background:#0d0418}
-  .flipper{position:relative;transform-style:preserve-3d;
-    transition:transform .55s cubic-bezier(.3,.7,.3,1);cursor:pointer}
-  .flipper.flipped{transform:rotateY(180deg)}
-  .flipper .face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
-  .flipper .face.back{position:absolute;inset:0;transform:rotateY(180deg);
-    background:var(--card);overflow-y:auto;-webkit-overflow-scrolling:touch;
-    padding:22px 20px 16px;display:flex;flex-direction:column}
-  .flipper:focus-visible{outline:2px solid var(--violet2);outline-offset:-2px}
-  .flip-hint{position:absolute;bottom:12px;right:12px;background:rgba(20,7,31,.85);
-    color:#fff;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;
-    border:1px solid var(--line);pointer-events:none}
-  .face.back h4{font-size:13px;font-weight:800;letter-spacing:.8px;
-    color:var(--faint);text-transform:uppercase;margin-bottom:12px}
-  .fliplineup{list-style:none;display:flex;flex-direction:column}
-  .fliplineup li{font-size:19px;font-weight:750;padding:9px 0;
-    border-bottom:1px solid var(--line)}
-  .fliplineup li:last-child{border-bottom:none}
-  .scrollclue{position:sticky;bottom:0;margin-top:auto;padding:22px 0 2px;
-    text-align:center;color:var(--violet2);font-size:13px;font-weight:800;
-    background:linear-gradient(transparent,var(--card) 55%);display:none}
-  .face.back.has-more .scrollclue{display:block}
-  .flip-back-hint{text-align:center;color:var(--faint);font-size:13px;
-    font-weight:600;padding:12px 0 2px}
-  @media(prefers-reduced-motion:reduce){.flipper{transition:none}}
-  /* ---- Ride buttons ---- */
-  .rides{display:flex;gap:10px}
-  .ride{flex:1;appearance:none;border:none;font:inherit;font-weight:800;
-    font-size:16px;padding:14px;border-radius:14px;cursor:pointer}
-  .ride:active{opacity:.85}
-  .ride.bolt{background:#2a9c64;color:#fff}
-  .ride.indrive{background:#c1f21d;color:#14071f}
 </style>
   <meta name="google-site-verification" content="sDRB30cdUjI-V4E6FkZQ2TCeVcvmQgRh3TGwW6vX4BI" />
 </head>
@@ -747,20 +714,8 @@ function detailHtml(e){
   else poster += '<div class="noimg">Official poster not published yet</div>';
   if (soldOut) poster += '<span class="ribbon">SOLD OUT</span>';
   if (cancelled) poster += '<span class="ribbon cancelled">CANCELLED</span>';
-  if (hasLineup) poster += '<span class="flip-hint">Tap poster for lineup</span>';
   poster += "</div>";
-  var html;
-  if (hasLineup){
-    /* Flip-the-flyer, as in the app: lineup on the back, only when
-       the event actually has one. */
-    html = '<div class="flipwrap"><div class="flipper" id="flipper" tabindex="0" ' +
-      'role="button" aria-label="Tap poster to see the DJ lineup">' +
-      '<div class="face front">' + poster + '</div>' +
-      '<div class="face back" id="flipBack"><h4>Lineup</h4><ul class="fliplineup">' +
-      e.djs.map(function(d){ return "<li>" + esc(d) + "</li>"; }).join("") +
-      '</ul><div class="scrollclue">Scroll for more \u2193</div>' +
-      '<p class="flip-back-hint">Tap to flip back</p></div></div></div>';
-  } else html = poster;
+  var html = poster;
   html += '<div class="dbody">';
   html += '<div class="chips"><span class="type' + typeClass + '">' + label + "</span>";
   if (justAddedIds[e.id]) html += '<span class="justadded">\u26A1 JUST ADDED</span>';
@@ -788,6 +743,11 @@ function detailHtml(e){
   }
   if (e.description)
     html += '<div class="dsec"><p class="ddesc">' + esc(e.description) + "</p></div>";
+  if (hasLineup){
+    html += '<div class="dsec"><h4>Lineup</h4><ul class="lineup">' +
+      e.djs.map(function(d){ return "<li>" + esc(d) + "</li>"; }).join("") +
+      "</ul></div>";
+  }
   var tiers = Array.isArray(e.priceTiers) ? e.priceTiers : [];
   if (tiers.length){
     html += '<div class="dsec"><h4>Tickets</h4><ul class="tiers">';
@@ -824,14 +784,6 @@ function detailHtml(e){
     });
     html += "</ul></div>";
   }
-  var rideAddr = rideAddress(e);
-  if (rideAddr){
-    html += '<div class="dsec"><h4>Get there</h4><div class="rides">' +
-      '<button type="button" class="ride bolt" data-ride="bolt">Bolt</button>' +
-      '<button type="button" class="ride indrive" data-ride="indrive">inDrive</button>' +
-      '</div><p class="tnote-line" style="margin-top:8px">Copies the venue ' +
-      "address, then opens the app — paste it as your destination.</p></div>";
-  }
   html += '<button type="button" class="dshare" data-share="' + esc(e.id) + '">' +
     SHARE_ICON + "Share event</button>";
   html += '<p class="dapp">Follow events, mark attending and share your picks in the free ' +
@@ -839,34 +791,6 @@ function detailHtml(e){
     '<a href="https://apps.apple.com/app/id6843668416">iPhone</a> app.</p>';
   html += "</div>";
   return html;
-}
-
-/* Ride address, mirroring the app's rideAddress: place parts +
-   ", Lagos"; nothing when the venue is undisclosed/TBA. */
-function rideAddress(e){
-  var flags = /undisclosed|tba|to be announced|secret location/i;
-  var place = e.address || [e.venueName, e.area].filter(Boolean).join(", ");
-  if (!place || flags.test(place)) return null;
-  return /,\s*lagos\s*$/i.test(place) ? place : place + ", Lagos";
-}
-/* Web ride behaviour: neither app offers a working destination
-   deep link (same finding as the app), so copy the address, then
-   open the app's store page on phones (tap Open if installed) or
-   its website on desktop — never a dead button. */
-function openRide(kind, e){
-  var addr = rideAddress(e);
-  if (addr) copyText(addr, "Address copied — paste it in " +
-    (kind === "bolt" ? "Bolt" : "inDrive"));
-  var ua = navigator.userAgent || "";
-  var url;
-  if (/android/i.test(ua))
-    url = "https://play.google.com/store/apps/details?id=" +
-      (kind === "bolt" ? "ee.mtakso.client" : "sinet.startup.inDriver");
-  else if (/iphone|ipad|ipod/i.test(ua))
-    url = "https://apps.apple.com/app/id" +
-      (kind === "bolt" ? "675033630" : "780125801");
-  else url = kind === "bolt" ? "https://bolt.eu" : "https://indrive.com";
-  window.open(url, "_blank", "noopener");
 }
 
 var detailOpenId = null;
@@ -881,15 +805,6 @@ function openDetail(id, pushHash){
   document.getElementById("detailSheet").scrollTop = 0;
   document.body.classList.add("locked");
   document.getElementById("detailClose").focus();
-  var back = document.getElementById("flipBack");
-  if (back){
-    var checkClue = function(){
-      back.classList.toggle("has-more",
-        back.scrollHeight - back.clientHeight - back.scrollTop > 24);
-    };
-    back.addEventListener("scroll", checkClue);
-    requestAnimationFrame(checkClue);
-  }
   if (pushHash && location.hash !== "#event/" + id)
     history.pushState(null, "", "#event/" + encodeURIComponent(id));
 }
@@ -918,28 +833,6 @@ document.addEventListener("keydown", function(ev){
 document.getElementById("detailContent").addEventListener("click", function(ev){
   var shareBtn = ev.target.closest("[data-share]");
   if (shareBtn){ shareEventById(shareBtn.getAttribute("data-share")); return; }
-  var rideBtn = ev.target.closest("[data-ride]");
-  if (rideBtn){
-    var e = null;
-    for (var i = 0; i < events.length; i++)
-      if (events[i].id === detailOpenId) { e = events[i]; break; }
-    if (e) openRide(rideBtn.getAttribute("data-ride"), e);
-    return;
-  }
-  var flipper = ev.target.closest("#flipper");
-  if (flipper && !ev.target.closest("a")){
-    var flipped = flipper.classList.toggle("flipped");
-    flipper.setAttribute("aria-label", flipped
-      ? "Tap to flip back to the poster" : "Tap poster to see the DJ lineup");
-  }
-});
-document.getElementById("detailContent").addEventListener("keydown", function(ev){
-  if (ev.key !== "Enter" && ev.key !== " ") return;
-  var flipper = ev.target.closest && ev.target.closest("#flipper");
-  if (flipper && ev.target === flipper){
-    ev.preventDefault();
-    flipper.click();
-  }
 });
 var searchInput = document.getElementById("search");
 var searchClear = document.getElementById("searchClear");
