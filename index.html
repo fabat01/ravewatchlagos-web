@@ -59,6 +59,11 @@
     color:var(--faint);font-weight:700;font-size:15px;padding:16px;text-align:center;
     background:repeating-linear-gradient(45deg,#241040 0 14px,#2b1450 14px 28px)}
   .card.gone .poster img{filter:grayscale(.85) brightness(.65)}
+  /* Yesterday view: dimmed, colour partially removed (not full grey) */
+  .card.yesterday{opacity:.75}
+  .card.yesterday .poster img,.card.yesterday .poster .noimg,
+  .card.yesterday .body{filter:saturate(.35)}
+  .card.yesterday.gone .poster img{filter:grayscale(.85) brightness(.65)}
   .ribbon{position:absolute;top:12px;left:12px;background:#dc2626;color:#fff;font-weight:800;
     font-size:13px;letter-spacing:.6px;padding:5px 12px;border-radius:8px}
   .ribbon.cancelled{background:#374151}
@@ -582,7 +587,8 @@ function cardHtml(e){
   if (!gone && e.ticketStatus === "ticketsSoon") statusNote = "Tickets soon";
   else if (!gone && (e.ticketStatus === "announced" || e.ticketStatus === "teaser"))
     statusNote = "Announced";
-  var html = '<article class="card' + (gone ? " gone" : "") + '" data-id="' +
+  var html = '<article class="card' + (gone ? " gone" : "") +
+    (state.when === "yesterday" ? " yesterday" : "") + '" data-id="' +
     esc(e.id) + '" tabindex="0" role="button" aria-label="' + esc(e.name) + ' — view details">';
   html += '<div class="poster">';
   if (img) html += '<img src="' + esc(img) + '" alt="' + esc(e.name) +
