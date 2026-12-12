@@ -67,6 +67,9 @@
     padding:3px 10px;border-radius:999px;background:var(--violet)}
   .type.club{background:var(--indigo)}
   .type.both{background:linear-gradient(90deg,var(--violet),var(--indigo))}
+  .tagrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .justadded{font-size:11px;font-weight:800;letter-spacing:.8px;color:var(--yellow);
+    border:1px solid var(--yellow);padding:2px 9px;border-radius:999px;white-space:nowrap}
   .name{font-size:19px;font-weight:750;line-height:1.25}
   .meta{color:var(--muted);font-size:15px}
   .genres{color:var(--faint);font-size:13px}
@@ -384,7 +387,7 @@ function safeUrl(u){
 }
 
 /* ---- Filters ---- */
-var state = { when: "all", zone: null, type: null, genre: null, q: "" };
+var state = { when: "all", zone: null, type: null, genre: null, added: null, q: "" };
 var PILLS = [
   { group:"when", value:"all",     label:"All upcoming" },
   { group:"when", value:"yesterday", label:"Yesterday" },
@@ -392,12 +395,68 @@ var PILLS = [
   { group:"when", value:"weekend", label:"This weekend" },
   { group:"when", value:"next-weekend", label:"Next weekend" },
   { group:"when", value:"weekend-after-next", label:"Weekend after next" },
+  { group:"added", value:true, label:"\u26A1 Just added" },
   { group:"zone", value:"Island",   label:"Island" },
   { group:"zone", value:"Mainland", label:"Mainland" },
   { group:"type", value:"RAVE",       label:"Rave" },
   { group:"type", value:"CLUB PARTY", label:"Club Party" }
 ];
 var events = [], today = localToday();
+/* ---- Just added (app parity, v5.0.7): the latest feed edition's
+   adds, edition-pinned until the next edition. The app diffs ids
+   against what the phone has seen; the site diffs the live feed
+   against the previous published edition (GitHub commits API +
+   raw file at that commit). If that route fails (rate limit,
+   offline), fall back to feed data alone: events whose FIRST
+   changeLog entry is dated the edition's sweep date (generatedAt's
+   UTC date or the day before — sweeps run on US Eastern evenings,
+   so changeLog dates sit one day behind the UTC generatedAt).
+   The fallback can merge two same-day editions; the diff cannot. ---- */
+var justAddedIds = {}, justAddedCount = null;
+function setJustAdded(ids){
+  justAddedIds = {};
+  ids.forEach(function(id){ justAddedIds[id] = true; });
+  justAddedCount = ids.length;
+  renderPills();
+  render();
+}
+function justAddedFallback(data){
+  var gen = String((data && data.generatedAt) || "").slice(0, 10);
+  var okDates = {};
+  if (gen){ okDates[gen] = true; okDates[addDays(gen, -1)] = true; }
+  var ids = [];
+  events.forEach(function(e){
+    var cl = Array.isArray(e.changeLog) ? e.changeLog : [];
+    if (cl.length && okDates[String(cl[0].date || "").slice(0, 10)]) ids.push(e.id);
+  });
+  return ids;
+}
+function computeJustAdded(data){
+  var fallback = function(){ setJustAdded(justAddedFallback(data)); };
+  fetch("https://api.github.com/repos/fabat01/ravewatchlagos-data/commits?path=events.json&per_page=2")
+    .then(function(r){ if (!r.ok) throw new Error("api " + r.status); return r.json(); })
+    .then(function(commits){
+      if (!Array.isArray(commits) || commits.length < 2) throw new Error("no prev");
+      return fetch("https://raw.githubusercontent.com/fabat01/ravewatchlagos-data/" +
+        commits[1].sha + "/events.json");
+    })
+    .then(function(r){ if (!r.ok) throw new Error("prev " + r.status); return r.json(); })
+    .then(function(prev){
+      /* Previous edition must actually be older than the live feed,
+         else CDN lag would diff an edition against itself. */
+      if (!prev || String(prev.generatedAt || "") >= String(data.generatedAt || ""))
+        throw new Error("prev not older");
+      var prevIds = {};
+      (prev.events || []).forEach(function(e){ prevIds[e.id] = true; });
+      var fresh = events.filter(function(e){ return !prevIds[e.id]; })
+                        .map(function(e){ return e.id; });
+      /* An edition that added nothing leaves the app's list as it
+         was; the changeLog fallback approximates that better than
+         an empty list. */
+      if (!fresh.length) fallback(); else setJustAdded(fresh);
+    })
+    .catch(fallback);
+}
 
 function normText(x){
   return String(x == null ? "" : x).toLowerCase()
@@ -425,6 +484,7 @@ function visibleEvents(){
     }
     if (state.type && !matchesType(e, state.type)) return false;
     if (state.genre && genresOf(e).indexOf(state.genre) < 0) return false;
+    if (state.added && !justAddedIds[e.id]) return false;
     if (!matchesSearch(e, state.q)) return false;
     return true;
   }).sort(function(a, b){
@@ -542,7 +602,9 @@ function cardHtml(e){
   if (soldOut) html += '<span class="ribbon">SOLD OUT</span>';
   if (cancelled) html += '<span class="ribbon cancelled">CANCELLED</span>';
   html += "</div><div class=\"body\">";
-  html += '<span class="type' + typeClass + '">' + label + "</span>";
+  html += '<div class="tagrow"><span class="type' + typeClass + '">' + label + "</span>";
+  if (justAddedIds[e.id]) html += '<span class="justadded">\u26A1 JUST ADDED</span>';
+  html += "</div>";
   html += '<h3 class="name">' + esc(e.name) + "</h3>";
   html += '<p class="meta">' + esc(when) + "</p>";
   if (where) html += '<p class="meta">' + esc(where) + "</p>";
@@ -565,10 +627,13 @@ function render(){
   var list = visibleEvents();
   var noOtherFilters = !state.zone && !state.type && !state.genre && !state.q;
   var countText = list.length + (list.length === 1 ? " night" : " nights");
-  if (state.when === "all"){
+  if (state.added && state.when === "all" && noOtherFilters){
+    countText += " just added";
+  } else if (state.when === "all"){
     var range = upcomingRange();
     countText += (noOtherFilters ? " listed" : " match") + " · all upcoming" +
       (range ? " (" + fmtDay(range.start) + " – " + fmtDay(range.end) + ")" : "");
+    if (state.added) countText += " · just added";
   } else if (state.when === "yesterday"){
     countText += (noOtherFilters ? " yesterday (" : " match · yesterday (") +
       fmtDay(addDays(today, -1)) + ")";
@@ -580,6 +645,7 @@ function render(){
     countText += (noOtherFilters ? " " : " match · ") + WEEKEND_LABELS[state.when] +
       " (" + fmtDay(sel.fri) + " – " + fmtDay(sel.sun) + ")";
   }
+  if (state.added && state.when !== "all") countText += " · just added";
   document.getElementById("count").textContent = countText;
   if (!list.length){
     document.getElementById("list").innerHTML =
@@ -627,8 +693,11 @@ function renderPills(){
   var nav = document.getElementById("filters");
   nav.innerHTML = PILLS.map(function(p, i){
     var active = state[p.group] === p.value;
+    var label = p.label;
+    if (p.group === "added" && justAddedCount !== null)
+      label += " · " + justAddedCount;
     return '<button type="button" class="pill" data-i="' + i +
-      '" aria-pressed="' + active + '">' + p.label + "</button>";
+      '" aria-pressed="' + active + '">' + label + "</button>";
   }).join("");
   Array.prototype.forEach.call(nav.querySelectorAll(".pill"), function(btn){
     btn.addEventListener("click", function(){
@@ -681,6 +750,7 @@ function detailHtml(e){
   } else html = poster;
   html += '<div class="dbody">';
   html += '<div class="chips"><span class="type' + typeClass + '">' + label + "</span>";
+  if (justAddedIds[e.id]) html += '<span class="justadded">\u26A1 JUST ADDED</span>';
   genresOf(e).forEach(function(g){
     html += '<span class="genre">' + esc(g) + "</span>";
   });
@@ -900,6 +970,7 @@ fetch(FEED_URL, { cache: "no-cache" })
     events = Array.isArray(data) ? data : (data.events || []);
     renderGenres();
     render();
+    computeJustAdded(data);
     openFromHash(); /* deep link: #event/<id> */
   })
   .catch(function(){
